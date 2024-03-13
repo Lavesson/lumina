@@ -8,11 +8,11 @@ fn main() -> void {
  * Comments can be both single-line and multiline
  */
 struct Person {
-    pub firstName: string,
-    pub lastName: string,
-    pub age: int,
+    firstName: string,
+    lastName: string,
+    age: int,
 }
 
-fn fullName(self: Person) -> string {
+pub fn fullName(self: Person) -> string {
     return firstName ~ lastName;
 }
