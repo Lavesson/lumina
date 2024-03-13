@@ -1,3 +1,18 @@
+// This is the main entry point of any Lumina program:
 fn main() -> void {
-    print("test");
+    let _message0 = "Hello, world!";
+    print(message);
+}
+
+/*
+ * Comments can be both single-line and multiline
+ */
+struct Person {
+    pub firstName: string,
+    pub lastName: string,
+    pub age: int,
+}
+
+fn fullName(self: Person) -> string {
+    return firstName ~ lastName;
 }

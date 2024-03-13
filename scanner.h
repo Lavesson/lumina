@@ -11,13 +11,21 @@ enum TokenType {
     TOK_RPAREN,
     TOK_LBRACKET,
     TOK_RBRACKET,
+    TOK_SEMI,
+    TOK_COLON,
+    TOK_COMMA,
+    TOK_ASSIGN,
+    TOK_TILDE,
+    TOK_STRING,
     TOK_IDENT,
+    TOK_ARROW,
 };
 
 typedef struct {
     size_t start;
     size_t length;
     size_t line;
+    size_t col;
 } Lexeme;
 
 typedef struct {
@@ -26,10 +34,17 @@ typedef struct {
 } Token;
 
 void loadSource(char* path);
-void eat();
-void eatN(int n);
+void eat(size_t n);
+char current();
+char next();
+bool isAlpha(char value);
+bool isNumeric(char value);
+bool isAlphaNumeric(char value);
+Token consumeToken(enum TokenType type, size_t length);
+Token createToken(enum TokenType type, size_t length);
 Token readToken();
 Token terminal(enum TokenType type);
+Token string();
 Token error(int length);
 void printToken(Token token);
 void printLexeme(char* tokenName, Lexeme lexContent);

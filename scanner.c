@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <malloc.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include "scanner.h"
@@ -7,45 +6,76 @@
 typedef struct {
     char* text;
     int curr;
+    int col;
     int line;
     size_t length;
 } SourceCode;
 
 static SourceCode source;
 
+static void eatLineComment();
+static void eatBlockComment();
+static void eatLineEnd();
+
+bool atEnd() {
+    return source.curr + 1 >= source.length;
+}
+
 Token readToken() {
-    if (source.curr + 1 >= source.length) {
-        Token t;
-        t.type = TOK_END;
-        return t;
+    if (atEnd()) {
+        return createToken(TOK_END, 0);
     }
 
     while (true) {
-        switch (source.text[source.curr]) {
+        switch (current()) {
             case '(':
                 return terminal(TOK_LPAREN);
-
             case ')':
                 return terminal(TOK_RPAREN);
-
             case '{':
                 return terminal(TOK_LBRACKET);
-
             case '}':
                 return terminal(TOK_RBRACKET);
-
+            case ';':
+                return terminal(TOK_SEMI);
+            case ',':
+                return terminal(TOK_COMMA);
+            case ':':
+                return terminal(TOK_COLON);
+            case '=':
+                return terminal(TOK_ASSIGN);
+            case '~':
+                return terminal(TOK_TILDE);
+            case '"':
+                return string();
             case '\n':
-                source.line++;
+                eatLineEnd();
+                break;
+
             case ' ':
             case '\t':
-                eat();
+                eat(1);
                 break;
 
             default: {
-                char next = source.text[source.curr];
-                if (next >= 'A' && next <= 'z') {
+                if (isAlpha(current())) {
                     // A bit too simple:
                     return identifier();
+                }
+
+                if (current() == '-' && next() == '>') {
+                    return consumeToken(TOK_ARROW, 2);
+                }
+
+                if (current() == '/') {
+                    switch (next()) {
+                        case '/':
+                            eatLineComment();
+                            continue;
+                        case '*':
+                            eatBlockComment();
+                            continue;
+                    }
                 }
 
                 return error(1);
@@ -54,8 +84,32 @@ Token readToken() {
     }
 }
 
-void eat() {
-    source.curr++;
+static void eatLineEnd() {
+    eat(1);
+    source.line++;
+    source.col = 0;
+}
+
+static void eatLineComment() {
+    while (current() != '\n' && !atEnd()) {
+        eat(1);
+    }
+}
+
+static void eatBlockComment() {
+    // Eat the initial opening of the block comment
+    eat(2);
+
+    while (current() != '*' || next() != '/' && !atEnd()) {
+        if (current() == '\n') {
+            eatLineEnd();
+        } else {
+            eat(1);
+        }
+    }
+
+    // Eat the closing of the block comment
+    eat(2);
 }
 
 void loadSource(char* path) {
@@ -103,46 +157,52 @@ void printToken(Token token) {
         case TOK_IDENT:
             printLexeme("TOK_IDENT", token.lex);
             break;
+        case TOK_ARROW:
+            printLexeme("TOK_ARROW", token.lex);
+            break;
+        case TOK_SEMI:
+            printLexeme("TOK_SEMI", token.lex);
+            break;
+        case TOK_STRING:
+            printLexeme("TOK_STRING", token.lex);
+            break;
+        case TOK_ASSIGN:
+            printLexeme("TOK_ASSIGN", token.lex);
+            break;
+        case TOK_COLON:
+            printLexeme("TOK_COLON", token.lex);
+            break;
+        case TOK_COMMA:
+            printLexeme("TOK_COMMA", token.lex);
+            break;
+        case TOK_TILDE:
+            printLexeme("TOK_TILDE", token.lex);
+            break;
+        default:
+            printf("[UNKNOWN TOKEN]\n");
     }
 }
 
 Token terminal(enum TokenType type) {
-    Token token;
-    token.type = type;
-    token.lex.start = source.curr;
-    token.lex.length = 1;
-    token.lex.line = source.line;
-    eat();
-
+    Token token = createToken(type, 1);
+    eat(1);
     return token;
 }
 
 Token identifier() {
-    Token token;
-    token.type = TOK_IDENT;
-    token.lex.start = source.curr;
-    token.lex.length = 0;
-    token.lex.line = source.line;
+    Token token = createToken(TOK_IDENT, 0);
 
-    char next = source.text[source.curr];
-
-    while (next > 'A' && next < 'z') {
+    while (isAlphaNumeric(current())) {
         token.lex.length++;
-        eat();
-        next = source.text[source.curr];
+        eat(1);
     }
 
     return token;
 }
 
 Token error(int length) {
-    Token token;
-    token.lex.start = source.curr;
-    token.lex.length = length;
-    token.lex.line = source.line;
-    token.type = TOK_ERROR;
-    eatN(length);
-
+    Token token = createToken(TOK_ERROR, length);
+    eat(length);
     return token;
 }
 
@@ -151,10 +211,67 @@ void printLexeme(char* tokenName, Lexeme lexContent) {
     char* lex = malloc(size);
     memset(lex, 0, size);
     strncpy(lex, source.text + lexContent.start, lexContent.length);
-    printf("%s [ %s, line %zu ]\n", tokenName, lex, lexContent.line);
+    printf("%s [ \"%s\", [%zu:%zu] ]\n", tokenName, lex, lexContent.line+1, lexContent.col+1);
     free(lex);
 }
 
-void eatN(int n) {
+void eat(size_t n) {
     source.curr += n;
+    source.col += n;
+}
+
+Token createToken(enum TokenType type, size_t length) {
+    Token result;
+    result.type = type;
+    result.lex.start = source.curr;
+    result.lex.length = length;
+    result.lex.line = source.line;
+    result.lex.col = source.col;
+    return result;
+}
+
+Token consumeToken(enum TokenType type, size_t length) {
+    Token result = createToken(type, length);
+    eat(length);
+    return result;
+}
+
+Token string() {
+    Token result = createToken(TOK_STRING, 0);
+
+    // Eat the initial quotation mark
+    eat(1);
+
+    while (current() != '"' && source.curr < source.length - 1) {
+        eat(1);
+    }
+
+    // Trim quotation marks from string
+    result.lex.length = source.curr - result.lex.start - 1;
+    result.lex.start++;
+
+    // Eat the end quotation mark:
+    eat(1);
+
+    return result;
+}
+
+bool isAlpha(char value) {
+    return value >= 'A' && value <= 'z';
+}
+
+bool isNumeric(char value) {
+    return value >= '0' && value <= '9';
+}
+
+bool isAlphaNumeric(char value) {
+    return isAlpha(value) || isNumeric(value);
+}
+
+char current() {
+    return source.text[source.curr];
+}
+
+char next() {
+    return source.text[source.curr+1];
 }
