@@ -12,6 +12,7 @@ enum TokenType {
     TOK_LBRACKET,
     TOK_RBRACKET,
     TOK_SEMI,
+    TOK_NUMBER,
     TOK_COLON,
     TOK_COMMA,
     TOK_ASSIGN,
@@ -19,6 +20,14 @@ enum TokenType {
     TOK_STRING,
     TOK_IDENT,
     TOK_ARROW,
+    TOK_PLUS,
+    TOK_PLUS_ASSIGN,
+    TOK_MINUS,
+    TOK_MINUS_ASSIGN,
+    TOK_MULT,
+    TOK_MULT_ASSIGN,
+    TOK_DIV,
+    TOK_DIV_ASSIGN,
 };
 
 typedef struct {

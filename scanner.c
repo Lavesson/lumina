@@ -16,17 +16,14 @@ static SourceCode source;
 static void eatLineComment();
 static void eatBlockComment();
 static void eatLineEnd();
+static Token number();
 
 bool atEnd() {
     return source.curr + 1 >= source.length;
 }
 
 Token readToken() {
-    if (atEnd()) {
-        return createToken(TOK_END, 0);
-    }
-
-    while (true) {
+    while (!atEnd()) {
         switch (current()) {
             case '(':
                 return terminal(TOK_LPAREN);
@@ -58,17 +55,46 @@ Token readToken() {
                 break;
 
             default: {
+                if (isNumeric(current())) {
+                    return number();
+                }
+
                 if (isAlpha(current())) {
                     // A bit too simple:
                     return identifier();
                 }
 
-                if (current() == '-' && next() == '>') {
-                    return consumeToken(TOK_ARROW, 2);
+                if (current() == '-') {
+                    switch (next()) {
+                        case '>':
+                            return consumeToken(TOK_ARROW, 2);
+                        case '=':
+                            return consumeToken(TOK_MINUS_ASSIGN, 2);
+                    }
+
+                    return consumeToken(TOK_MINUS, 1);
+                }
+
+                if (current() == '+') {
+                    if (next() == '=') {
+                        return consumeToken(TOK_PLUS_ASSIGN, 2);
+                    }
+
+                    return consumeToken(TOK_PLUS, 1);
+                }
+
+                if (current() == '*') {
+                    if (next() == '=') {
+                        return consumeToken(TOK_MULT_ASSIGN, 2);
+                    }
+
+                    return consumeToken(TOK_MULT, 1);
                 }
 
                 if (current() == '/') {
                     switch (next()) {
+                        case '=':
+                            return consumeToken(TOK_DIV_ASSIGN, 2);
                         case '/':
                             eatLineComment();
                             continue;
@@ -76,12 +102,49 @@ Token readToken() {
                             eatBlockComment();
                             continue;
                     }
+
+                    return consumeToken(TOK_DIV, 1);
                 }
 
                 return error(1);
             }
         }
     }
+
+    return createToken(TOK_END, 0);
+}
+
+Token number() {
+    Token token = createToken(TOK_NUMBER, 0);
+
+    // Integer part
+    while (isNumeric(current())) {
+        token.lex.length++;
+        eat(1);
+    }
+
+    // Decimal part
+    if (current() == '.') {
+        if (!isNumeric(next())) {
+            token.lex.length++;
+            eat(1);
+
+            token.type = TOK_ERROR;
+            return token;
+        }
+
+        // Eat the dot, like pacman:
+        token.lex.length++;
+        eat(1);
+
+        // Decimal numbers
+        while (isNumeric(current())) {
+            token.lex.length++;
+            eat(1);
+        }
+    }
+
+    return token;
 }
 
 static void eatLineEnd() {
@@ -100,12 +163,17 @@ static void eatBlockComment() {
     // Eat the initial opening of the block comment
     eat(2);
 
-    while (current() != '*' || next() != '/' && !atEnd()) {
+    while (!atEnd() && (current() != '*' || next() != '/')) {
         if (current() == '\n') {
             eatLineEnd();
         } else {
             eat(1);
         }
+    }
+
+    if (atEnd()) {
+        printf("Unexpected end of file. Non-terminated block comment.");
+        exit(1);
     }
 
     // Eat the closing of the block comment
@@ -177,6 +245,33 @@ void printToken(Token token) {
             break;
         case TOK_TILDE:
             printLexeme("TOK_TILDE", token.lex);
+            break;
+        case TOK_PLUS:
+            printLexeme("TOK_PLUS", token.lex);
+            break;
+        case TOK_MINUS:
+            printLexeme("TOK_MINUS", token.lex);
+            break;
+        case TOK_MULT:
+            printLexeme("TOK_MULT", token.lex);
+            break;
+        case TOK_DIV:
+            printLexeme("TOK_DIV", token.lex);
+            break;
+        case TOK_NUMBER:
+            printLexeme("TOK_NUMBER", token.lex);
+            break;
+        case TOK_MULT_ASSIGN:
+            printLexeme("TOK_MULT_ASSIGN", token.lex);
+            break;
+        case TOK_PLUS_ASSIGN:
+            printLexeme("TOK_PLUS_ASSIGN", token.lex);
+            break;
+        case TOK_MINUS_ASSIGN:
+            printLexeme("TOK_MINUS_ASSIGN", token.lex);
+            break;
+        case TOK_DIV_ASSIGN:
+            printLexeme("TOK_DIV_ASSIGN", token.lex);
             break;
         default:
             printf("[UNKNOWN TOKEN]\n");

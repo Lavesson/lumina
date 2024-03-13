@@ -1,6 +1,8 @@
-// This is the main entry point of any Lumina program:
+ This is the main entry point of any Lumina program:
 fn main() -> void {
     let _message0 = "Hello, world!";
+    let y = 2;
+    y *= 10;
     print(message);
 }
 
@@ -13,6 +15,23 @@ struct Person {
     age: int,
 }
 
+pub fn add(a: float, b: float) {
+    return a + b;
+}
+
+pub fn mult(a: float, b: float) {
+    return a * b;
+}
+
+pub fn sub(a: float, b: float) {
+    return a - b;
+}
+
+pub fn div(a: float, b: float) {
+    return a / b;
+}
+
 pub fn fullName(self: Person) -> string {
+    // String concatenation:
     return firstName ~ lastName;
 }
