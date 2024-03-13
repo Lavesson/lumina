@@ -1,6 +1,14 @@
- This is the main entry point of any Lumina program:
+// This is the main entry point of any Lumina program:
 fn main() -> void {
+    // lambda expression:
+    let x = (x: string) -> x ~ x;
+
+    // String:
     let _message0 = "Hello, world!";
+
+    // Arrays:
+    let values = [2, 4, 6, 8];
+
     let y = 2;
     y *= 10;
     print(message);

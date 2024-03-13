@@ -17,6 +17,10 @@ static void eatLineComment();
 static void eatBlockComment();
 static void eatLineEnd();
 static Token number();
+static Token identifierOrKeyword();
+static Token identifier();
+static Token terminal(enum TokenType type);
+static Token identifyToken(char* keyword, enum TokenType type);
 
 bool atEnd() {
     return source.curr + 1 >= source.length;
@@ -60,8 +64,7 @@ Token readToken() {
                 }
 
                 if (isAlpha(current())) {
-                    // A bit too simple:
-                    return identifier();
+                    return identifierOrKeyword();
                 }
 
                 if (current() == '-') {
@@ -114,7 +117,7 @@ Token readToken() {
     return createToken(TOK_END, 0);
 }
 
-Token number() {
+static Token number() {
     Token token = createToken(TOK_NUMBER, 0);
 
     // Integer part
@@ -207,8 +210,8 @@ void printToken(Token token) {
         case TOK_END:
             printLexeme("TOK_END", token.lex);
             break;
-        case TOK_FN:
-            printLexeme("TOK_FN", token.lex);
+        case TOK_KW_FN:
+            printLexeme("TOK_KW_FN", token.lex);
             break;
         case TOK_LPAREN:
             printLexeme("TOK_LPAREN", token.lex);
@@ -273,23 +276,98 @@ void printToken(Token token) {
         case TOK_DIV_ASSIGN:
             printLexeme("TOK_DIV_ASSIGN", token.lex);
             break;
+        case TOK_KW_FLOAT:
+            printLexeme("TOK_KW_FLOAT", token.lex);
+            break;
+        case TOK_KW_INT:
+            printLexeme("TOK_KW_INT", token.lex);
+            break;
+        case TOK_KW_LET:
+            printLexeme("TOK_KW_LET", token.lex);
+            break;
+        case TOK_KW_PUB:
+            printLexeme("TOK_KW_PUB", token.lex);
+            break;
+        case TOK_KW_RETURN:
+            printLexeme("TOK_KW_RETURN", token.lex);
+            break;
+        case TOK_KW_SELF:
+            printLexeme("TOK_KW_SELF", token.lex);
+            break;
+        case TOK_KW_STRING:
+            printLexeme("TOK_KW_STRING", token.lex);
+            break;
+        case TOK_KW_STRUCT:
+            printLexeme("TOK_KW_STRUCT", token.lex);
+            break;
+        case TOK_KW_VOID:
+            printLexeme("TOK_KW_VOID", token.lex);
+            break;
         default:
             printf("[UNKNOWN TOKEN]\n");
     }
 }
 
-Token terminal(enum TokenType type) {
+static Token terminal(enum TokenType type) {
     Token token = createToken(type, 1);
     eat(1);
     return token;
 }
 
-Token identifier() {
+static Token identifierOrKeyword() {
+    switch (source.text[source.curr]) {
+        case 'f': {
+            switch (source.text[source.curr+1]) {
+                case 'n': return identifyToken("fn", TOK_KW_FN);
+                case 'l': return identifyToken("float", TOK_KW_FLOAT);
+            }
+        }
+
+        case 'i': return identifyToken("int", TOK_KW_INT);
+        case 'l': return identifyToken("let", TOK_KW_LET);
+        case 'p': return identifyToken("pub", TOK_KW_PUB);
+        case 'r': return identifyToken("return", TOK_KW_RETURN);
+
+        case 's': {
+            switch (source.text[source.curr+1]) {
+                case 'e': return identifyToken("self", TOK_KW_SELF);
+                case 't': {
+                    switch (source.text[source.curr+2]) {
+                        case 'r': {
+                            switch (source.text[source.curr+3]) {
+                                case 'i': return identifyToken("string", TOK_KW_STRING);
+                                case 'u': return identifyToken("struct", TOK_KW_STRUCT);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        case 'v': return identifyToken("void", TOK_KW_VOID);
+    }
+
+    return identifier();
+}
+
+static Token identifier() {
     Token token = createToken(TOK_IDENT, 0);
 
     while (isAlphaNumeric(current())) {
         token.lex.length++;
         eat(1);
+    }
+
+    return token;
+}
+
+Token identifyToken(char* keyword, enum TokenType type) {
+    size_t start = source.curr;
+    Token token = identifier();
+    size_t kwLength = strlen(keyword);
+    if (token.lex.length == kwLength && memcmp(keyword, source.text + start, kwLength) == 0) {
+        // Needs more checks
+        token.type = type;
     }
 
     return token;
