@@ -51,8 +51,8 @@ typedef struct {
     Lexeme lex;
 } Token;
 
-void loadSource(char* path);
-Token readToken();
+void lex_loadSource(char* path);
+Token lex_readToken();
 void printToken(Token token);
 
 #endif

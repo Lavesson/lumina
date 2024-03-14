@@ -37,7 +37,7 @@ bool atEnd() {
     return source.curr + 1 >= source.length;
 }
 
-Token readToken() {
+Token lex_readToken() {
     while (!atEnd()) {
         switch (current()) {
             case '(':
@@ -194,7 +194,7 @@ static void eatBlockComment() {
     eat(2);
 }
 
-void loadSource(char* path) {
+void lex_loadSource(char* path) {
     FILE* f = fopen(path, "r");
 
     if (!f) {
