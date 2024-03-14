@@ -8,4 +8,6 @@ add_executable(lumina main.c
         lexer.c
         parser.h
         parser.c
+        debug.h
+        debug.c
 )

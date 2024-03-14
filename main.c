@@ -1,9 +1,6 @@
-#include <stdbool.h>
-#include <stdlib.h>
-#include "lexer.h"
+#include "parser.h"
 
 int main() {
-    lex_loadSource("../test-files/first.lum");
-
+    parse("../test-files/first.lum");
     return 0;
 }

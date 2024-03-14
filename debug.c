@@ -1,0 +1,121 @@
+#include <stdio.h>
+#include <malloc.h>
+#include "debug.h"
+
+static void printLexeme(const char* tokenName, LexerState* ls);
+
+void debug_printToken(LexerState* ls) {
+    switch (ls->current.type) {
+        case TOK_ERROR:
+            printLexeme("TOK_ERROR", ls);
+            break;
+        case TOK_END:
+            printLexeme("TOK_END", ls);
+            break;
+        case TOK_KW_FN:
+            printLexeme("TOK_KW_FN", ls);
+            break;
+        case TOK_LPAREN:
+            printLexeme("TOK_LPAREN", ls);
+            break;
+        case TOK_RPAREN:
+            printLexeme("TOK_RPAREN", ls);
+            break;
+        case TOK_LBRACKET:
+            printLexeme("TOK_LBRACKET", ls);
+            break;
+        case TOK_RBRACKET:
+            printLexeme("TOK_RBRACKET", ls);
+            break;
+        case TOK_IDENT:
+            printLexeme("TOK_IDENT", ls);
+            break;
+        case TOK_ARROW:
+            printLexeme("TOK_ARROW", ls);
+            break;
+        case TOK_SEMI:
+            printLexeme("TOK_SEMI", ls);
+            break;
+        case TOK_STRING:
+            printLexeme("TOK_STRING", ls);
+            break;
+        case TOK_ASSIGN:
+            printLexeme("TOK_ASSIGN", ls);
+            break;
+        case TOK_COLON:
+            printLexeme("TOK_COLON", ls);
+            break;
+        case TOK_COMMA:
+            printLexeme("TOK_COMMA", ls);
+            break;
+        case TOK_TILDE:
+            printLexeme("TOK_TILDE", ls);
+            break;
+        case TOK_PLUS:
+            printLexeme("TOK_PLUS", ls);
+            break;
+        case TOK_MINUS:
+            printLexeme("TOK_MINUS", ls);
+            break;
+        case TOK_MULT:
+            printLexeme("TOK_MULT", ls);
+            break;
+        case TOK_DIV:
+            printLexeme("TOK_DIV", ls);
+            break;
+        case TOK_NUMBER:
+            printLexeme("TOK_NUMBER", ls);
+            break;
+        case TOK_MULT_ASSIGN:
+            printLexeme("TOK_MULT_ASSIGN", ls);
+            break;
+        case TOK_PLUS_ASSIGN:
+            printLexeme("TOK_PLUS_ASSIGN", ls);
+            break;
+        case TOK_MINUS_ASSIGN:
+            printLexeme("TOK_MINUS_ASSIGN", ls);
+            break;
+        case TOK_DIV_ASSIGN:
+            printLexeme("TOK_DIV_ASSIGN", ls);
+            break;
+        case TOK_KW_FLOAT:
+            printLexeme("TOK_KW_FLOAT", ls);
+            break;
+        case TOK_KW_INT:
+            printLexeme("TOK_KW_INT", ls);
+            break;
+        case TOK_KW_LET:
+            printLexeme("TOK_KW_LET", ls);
+            break;
+        case TOK_KW_PUB:
+            printLexeme("TOK_KW_PUB", ls);
+            break;
+        case TOK_KW_RETURN:
+            printLexeme("TOK_KW_RETURN", ls);
+            break;
+        case TOK_KW_SELF:
+            printLexeme("TOK_KW_SELF", ls);
+            break;
+        case TOK_KW_STRING:
+            printLexeme("TOK_KW_STRING", ls);
+            break;
+        case TOK_KW_STRUCT:
+            printLexeme("TOK_KW_STRUCT", ls);
+            break;
+        case TOK_KW_VOID:
+            printLexeme("TOK_KW_VOID", ls);
+            break;
+        default:
+            printf("[UNKNOWN TOKEN]\n");
+    }
+}
+
+static void printLexeme(const char* tokenName, LexerState* ls) {
+    Lexeme* lexContent = &ls->current.lex;
+    size_t size = lexContent->length + 1;
+    char* lex = malloc(size);
+    memset(lex, 0, size);
+    strncpy(lex, ls->source + lexContent->start, lexContent->length);
+    printf("%s [ \"%s\", [%zu:%zu] ]\n", tokenName, lex, lexContent->line+1, lexContent->col+1);
+    free(lex);
+}

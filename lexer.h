@@ -51,8 +51,18 @@ typedef struct {
     Lexeme lex;
 } Token;
 
-void lex_loadSource(char* path);
-Token lex_readToken();
-void printToken(Token token);
+typedef struct {
+    char* source;
+    int curr;
+    int col;
+    int line;
+    size_t length;
+    Token current;
+    Token lookahead;
+} LexerState;
+
+void lex_loadSource(LexerState* ls, const char* path);
+Token lex_nextToken(LexerState* state);
+Token lex_lookaheadToken(LexerState* state);
 
 #endif

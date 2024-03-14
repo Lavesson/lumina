@@ -10,6 +10,6 @@ typedef struct {
 
 } ParserState;
 
-enum ParseResult parse(ParserState* state, Token nextToken);
+enum ParseResult parse(const char* sourceFile);
 
 #endif //LUMINA_PARSER_H
