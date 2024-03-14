@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <stdlib.h>
-#include "scanner.h"
+#include "lexer.h"
 
 typedef struct {
     char* text;

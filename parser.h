@@ -1,6 +1,6 @@
 #ifndef LUMINA_PARSER_H
 #define LUMINA_PARSER_H
-#include "scanner.h"
+#include "lexer.h"
 
 enum ParseResult {
     OK

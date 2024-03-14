@@ -1,5 +1,5 @@
-#ifndef LUMINA_SCANNER_H
-#define LUMINA_SCANNER_H
+#ifndef LUMINA_LEXER_H
+#define LUMINA_LEXER_H
 
 #include <string.h>
 
