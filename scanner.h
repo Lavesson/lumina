@@ -52,18 +52,7 @@ typedef struct {
 } Token;
 
 void loadSource(char* path);
-void eat(size_t n);
-char current();
-char next();
-bool isAlpha(char value);
-bool isNumeric(char value);
-bool isAlphaNumeric(char value);
-Token consumeToken(enum TokenType type, size_t length);
-Token createToken(enum TokenType type, size_t length);
 Token readToken();
-Token string();
-Token error(int length);
 void printToken(Token token);
-void printLexeme(char* tokenName, Lexeme lexContent);
 
 #endif

@@ -21,6 +21,17 @@ static Token identifierOrKeyword();
 static Token identifier();
 static Token terminal(enum TokenType type);
 static Token identifyToken(char* keyword, enum TokenType type);
+static Token string();
+static void eat(size_t n);
+static char current();
+static char next();
+static bool isAlpha(char value);
+static bool isNumeric(char value);
+static bool isAlphaNumeric(char value);
+static Token consumeToken(enum TokenType type, size_t length);
+static Token createToken(enum TokenType type, size_t length);
+static Token error(int length);
+static void printLexeme(char* tokenName, Lexeme lexContent);
 
 bool atEnd() {
     return source.curr + 1 >= source.length;
@@ -388,12 +399,12 @@ void printLexeme(char* tokenName, Lexeme lexContent) {
     free(lex);
 }
 
-void eat(size_t n) {
+static void eat(size_t n) {
     source.curr += n;
     source.col += n;
 }
 
-Token createToken(enum TokenType type, size_t length) {
+static Token createToken(enum TokenType type, size_t length) {
     Token result;
     result.type = type;
     result.lex.start = source.curr;
@@ -403,13 +414,13 @@ Token createToken(enum TokenType type, size_t length) {
     return result;
 }
 
-Token consumeToken(enum TokenType type, size_t length) {
+static Token consumeToken(enum TokenType type, size_t length) {
     Token result = createToken(type, length);
     eat(length);
     return result;
 }
 
-Token string() {
+static Token string() {
     Token result = createToken(TOK_STRING, 0);
 
     // Eat the initial quotation mark
@@ -429,22 +440,22 @@ Token string() {
     return result;
 }
 
-bool isAlpha(char value) {
+static bool isAlpha(char value) {
     return value >= 'A' && value <= 'z';
 }
 
-bool isNumeric(char value) {
+static bool isNumeric(char value) {
     return value >= '0' && value <= '9';
 }
 
-bool isAlphaNumeric(char value) {
+static bool isAlphaNumeric(char value) {
     return isAlpha(value) || isNumeric(value);
 }
 
-char current() {
+static char current() {
     return source.text[source.curr];
 }
 
-char next() {
+static char next() {
     return source.text[source.curr+1];
 }
