@@ -62,7 +62,7 @@ typedef struct {
 } LexerState;
 
 void lex_loadSource(LexerState* ls, const char* path);
-Token lex_nextToken(LexerState* state);
-Token lex_lookaheadToken(LexerState* state);
+Token lex_nextToken(LexerState* ls);
+Token lex_lookaheadToken(LexerState* ls);
 
 #endif
