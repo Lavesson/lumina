@@ -2,17 +2,25 @@
 #define LUMINA_PARSER_H
 #include "lexer.h"
 
+typedef struct AST AST;
+
 typedef struct {
+    AST** nodes;
+    int count;
+    int capacity;
+} ASTArray;
+
+struct AST {
     enum {
+        AST_TOPLEVEL_STMT_LIST,
         AST_FN_DEFINITION,
     } type;
 
     union {
-        struct {
-            char* name;
-        } AST_FN_DEFINITION;
-    };
-} AST;
+        struct { char* name; AST* body; } AST_FN_DEFINITION;
+        struct { ASTArray statements; } AST_TOPLEVEL_STMT_LIST;
+    } data;
+};
 
 enum ParseResult {
     UNDEFINED,
@@ -23,7 +31,6 @@ enum ParseResult {
 typedef struct {
     enum ParseResult result;
     AST* ast;
-    AST* curr;
     LexerState ls;
 } ParserState;
 

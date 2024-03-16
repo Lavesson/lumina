@@ -110,6 +110,26 @@ void debug_printToken(LexerState* ls) {
     }
 }
 
+void debug_printAst(AST* ast) {
+    if (!ast) { return; }
+
+    switch (ast->type) {
+        case AST_TOPLEVEL_STMT_LIST: {
+            int count = ast->data.AST_TOPLEVEL_STMT_LIST.statements.count;
+            for (int i = 0; i < count; ++i) {
+                debug_printAst(ast->data.AST_TOPLEVEL_STMT_LIST.statements.nodes[i]);
+            }
+            break;
+        }
+        case AST_FN_DEFINITION:
+            printf("(fn %s ())", ast->data.AST_FN_DEFINITION.name);
+            debug_printAst(ast->data.AST_FN_DEFINITION.body);
+            break;
+        default:
+            break;
+    }
+}
+
 static void printLexeme(const char* tokenName, LexerState* ls) {
     Lexeme* lexContent = &ls->current.lex;
     size_t size = lexContent->length + 1;

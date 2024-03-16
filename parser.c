@@ -1,18 +1,29 @@
 #include <malloc.h>
 #include <stdlib.h>
 #include "parser.h"
-#include "debug.h"
 
-static void funcDefinition(ParserState* ps);
+static AST* funcDefinition(ParserState* ps);
+static AST* topLevelStmtList(ParserState* ps);
 static void paramList(ParserState* ps);
 static void reportError(const char* msg);
 static void block(ParserState* ps);
+static char* lexemeName(LexerState* ls, Token current);
+static ASTArray init_ast_array();
+static void push_ast_node(ASTArray* array, AST* node);
 
-static void expectNext(ParserState* ps, enum TokenType expected) {
+AST* new_ast(AST node) {
+    AST* astPtr = malloc(sizeof(AST));
+    if (astPtr) { *astPtr = node; }
+    return astPtr;
+}
+
+static Token expectNext(ParserState* ps, enum TokenType expected) {
     Token t = lex_nextToken(&ps->ls);
     if (t.type != expected) {
         reportError("Syntax error: Unexpected symbol");
     }
+
+    return t;
 }
 
 static void reportError(const char* msg) {
@@ -21,27 +32,86 @@ static void reportError(const char* msg) {
     exit(1);
 }
 
-// <top-level-stmt> = <fn>
-static void topLevelStmt(ParserState* ps) {
-    Token token = lex_nextToken(&ps->ls);
+// <top-level-stmt-list> ::= <fn>
+static AST* topLevelStmtList(ParserState* ps) {
+    AST* programStmtList = new_ast((AST) {
+        .type = AST_TOPLEVEL_STMT_LIST,
+        .data = {
+            .AST_TOPLEVEL_STMT_LIST = {
+                .statements = init_ast_array()
+            }
+        }
+    });
 
-    switch (token.type) {
-        case TOK_KW_FN:
-            funcDefinition(ps);
+    for (;;) {
+        Token token = lex_nextToken(&ps->ls);
+
+        if (token.type == TOK_END) {
             break;
-        case TOK_END:
-            break;
-        default:
-            reportError("Syntax error: Unknown top level statement");
-            break;
+        }
+
+        switch (token.type) {
+            case TOK_KW_FN:
+                push_ast_node(
+                    &programStmtList->data.AST_TOPLEVEL_STMT_LIST.statements,
+                    funcDefinition(ps));
+                break;
+            default:
+                reportError("Syntax error: Unknown top level statement");
+                break;
+        }
     }
+
+    return programStmtList;
+}
+
+static void push_ast_node(ASTArray* array, AST* node) {
+    const int MIN_CAPACITY = 8;
+
+    if (array->capacity < array->count + 1) {
+        array->capacity = array->capacity < MIN_CAPACITY
+            ? MIN_CAPACITY
+            : array->capacity * 2;
+
+        AST** newNodeSpace = realloc(array->nodes, sizeof(AST*) * array->capacity);
+        if (newNodeSpace) {
+            array->nodes = newNodeSpace;
+        } else {
+            printf("Out of memory");
+            exit(1);
+        }
+    }
+
+    array->nodes[array->count++] = node;
+}
+
+static ASTArray* new_ast_array() {
+    return NULL;
 }
 
 // <fn> ::= "fn" "ident" <param-list> <block>
-static void funcDefinition(ParserState* ps) {
-    expectNext(ps, TOK_IDENT);
+static AST* funcDefinition(ParserState* ps) {
+    Token nameToken = expectNext(ps, TOK_IDENT);
     paramList(ps);
     block(ps);
+    return new_ast((AST){
+        .type = AST_FN_DEFINITION,
+        .data = {
+            .AST_FN_DEFINITION = { .name = lexemeName(&ps->ls, nameToken), .body = NULL }
+        }
+    });
+}
+
+static char* lexemeName(LexerState* ls, Token current) {
+    // Allocate a string long enough for a null-byte terminated string and set it to zeroes:
+    Lexeme* lexContent = &current.lex;
+    size_t size = lexContent->length + 1;
+    char* lex = malloc(size);
+    memset(lex, 0, size);
+
+    // Copy the content from the source code to the allocated string
+    strncpy(lex, ls->source + lexContent->start, lexContent->length);
+    return lex;
 }
 
 // <param-list> ::= "(" ")"
@@ -58,22 +128,20 @@ static void block(ParserState* ps) {
     expectNext(ps, TOK_RBRACKET);
 }
 
+ASTArray init_ast_array() {
+    ASTArray result;
+    result.capacity = 0;
+    result.count = 0;
+    result.nodes = NULL;
+    return result;
+}
+
 void p_parse(const char* sourceFile, ParserState* ps) {
     lex_loadSource(&ps->ls, sourceFile);
-
-    for (;;) {
-//        Token next = lex_nextToken(&ps->ls);
-//        debug_printToken(&ps->ls);
-        topLevelStmt(ps);
-
-        if (ps->ls.current.type == TOK_END) {
-            break;
-        }
-    }
+    ps->ast = topLevelStmtList(ps);
 }
 
 void p_initializeState(ParserState* state) {
-    state->ast = malloc(sizeof(AST));
+    state->ast = NULL;
     state->result = UNDEFINED;
-    state->curr = NULL;
 }
