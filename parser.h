@@ -24,9 +24,10 @@ typedef struct {
     enum ParseResult result;
     AST* ast;
     AST* curr;
+    LexerState ls;
 } ParserState;
 
 void p_initializeState(ParserState* state);
-ParserState p_parse(const char* sourceFile, ParserState* ps);
+void p_parse(const char* sourceFile, ParserState* ps);
 
 #endif //LUMINA_PARSER_H
