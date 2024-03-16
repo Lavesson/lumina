@@ -131,6 +131,8 @@ Token lex_lookaheadToken(LexerState* state) {
     state->curr = curr;
     state->line = line;
     state->col = col;
+
+    return state->lookahead;
 }
 
 Token lex_nextToken(LexerState* state) {
