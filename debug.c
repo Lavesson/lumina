@@ -146,6 +146,9 @@ void debug_printAst(AST* ast) {
         case AST_LIT_INTEGER:
             printf("%d", ast->data.AST_LIT_INTEGER.value);
             break;
+        case AST_LIT_STR:
+            printf("\"%s\"", ast->data.AST_LIT_STR.value);
+            break;
     }
 }
 

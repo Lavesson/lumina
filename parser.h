@@ -18,6 +18,7 @@ struct AST {
         AST_VAR_DECL,
         AST_LIT_FLOAT,
         AST_LIT_INTEGER,
+        AST_LIT_STR,
     } type;
 
     union {
@@ -27,6 +28,7 @@ struct AST {
         struct { char* name; AST* initial; } AST_VAR_DECL;
         struct { int value; } AST_LIT_INTEGER;
         struct { float value; } AST_LIT_FLOAT;
+        struct { char* value; } AST_LIT_STR;
     } data;
 };
 

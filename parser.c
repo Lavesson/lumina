@@ -236,6 +236,12 @@ static AST* expr(ParserState* ps) {
         case TOK_NUMBER:
             return numericLiteral(ps, next);
 
+        case TOK_STRING:
+            return new_ast((AST){
+                .type = AST_LIT_STR,
+                .data = { .AST_LIT_STR = { .value = lexemeName(&ps->ls, next) } }
+            });
+
         default:
             reportUnexpectedToken(ps, next);
     }
