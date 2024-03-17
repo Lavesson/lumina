@@ -6,10 +6,14 @@ static AST* funcDefinition(ParserState* ps);
 static AST* topLevelStmtList(ParserState* ps);
 static void paramList(ParserState* ps);
 static void reportError(const char* msg);
-static void block(ParserState* ps);
-static char* lexemeName(LexerState* ls, Token current);
-static ASTArray init_ast_array();
+static AST* block(ParserState* ps);
+static char* lexemeName(LexerState* ls, Token token);
+static ASTArray* new_ast_array();
 static void push_ast_node(ASTArray* array, AST* node);
+
+static AST* decl(ParserState* ps);
+
+static AST* varDecl(ParserState* ps);
 
 AST* new_ast(AST node) {
     AST* astPtr = malloc(sizeof(AST));
@@ -17,10 +21,24 @@ AST* new_ast(AST node) {
     return astPtr;
 }
 
+static Token lookAheadToken(ParserState* ps) {
+    return lex_lookaheadToken(&ps->ls);
+}
+
+static void reportUnexpectedToken(ParserState* ps, Token t) {
+    char* name = lexemeName(&ps->ls, t);
+    char error[1024];
+    sprintf(
+        error,
+        "Syntax error: Unexpected symbol \"%s\" at location [%zu:%zu]", name, t.lex.line, t.lex.col);
+    free(name);
+    reportError(error);
+}
+
 static Token expectNext(ParserState* ps, enum TokenType expected) {
     Token t = lex_nextToken(&ps->ls);
     if (t.type != expected) {
-        reportError("Syntax error: Unexpected symbol");
+        reportUnexpectedToken(ps, t);
     }
 
     return t;
@@ -32,13 +50,13 @@ static void reportError(const char* msg) {
     exit(1);
 }
 
-// <top-level-stmt-list> ::= <fn>
+// <top-level-stmt-list> ::= (<fn>)*
 static AST* topLevelStmtList(ParserState* ps) {
     AST* programStmtList = new_ast((AST) {
         .type = AST_TOPLEVEL_STMT_LIST,
         .data = {
             .AST_TOPLEVEL_STMT_LIST = {
-                .statements = init_ast_array()
+                .statements = new_ast_array()
             }
         }
     });
@@ -53,7 +71,7 @@ static AST* topLevelStmtList(ParserState* ps) {
         switch (token.type) {
             case TOK_KW_FN:
                 push_ast_node(
-                    &programStmtList->data.AST_TOPLEVEL_STMT_LIST.statements,
+                    programStmtList->data.AST_TOPLEVEL_STMT_LIST.statements,
                     funcDefinition(ps));
                 break;
             default:
@@ -85,26 +103,23 @@ static void push_ast_node(ASTArray* array, AST* node) {
     array->nodes[array->count++] = node;
 }
 
-static ASTArray* new_ast_array() {
-    return NULL;
-}
-
 // <fn> ::= "fn" "ident" <param-list> <block>
 static AST* funcDefinition(ParserState* ps) {
     Token nameToken = expectNext(ps, TOK_IDENT);
     paramList(ps);
-    block(ps);
+    AST* blockNode = block(ps);
+
     return new_ast((AST){
         .type = AST_FN_DEFINITION,
         .data = {
-            .AST_FN_DEFINITION = { .name = lexemeName(&ps->ls, nameToken), .body = NULL }
+            .AST_FN_DEFINITION = { .name = lexemeName(&ps->ls, nameToken), .body = blockNode }
         }
     });
 }
 
-static char* lexemeName(LexerState* ls, Token current) {
+static char* lexemeName(LexerState* ls, Token token) {
     // Allocate a string long enough for a null-byte terminated string and set it to zeroes:
-    Lexeme* lexContent = &current.lex;
+    Lexeme* lexContent = &token.lex;
     size_t size = lexContent->length + 1;
     char* lex = malloc(size);
     memset(lex, 0, size);
@@ -121,18 +136,63 @@ static void paramList(ParserState* ps) {
     expectNext(ps, TOK_RPAREN);
 }
 
-// <block> ::= "{" "}"
-static void block(ParserState* ps) {
+// <block> ::= "{" <decl>* "}"
+static AST* block(ParserState* ps) {
+    ASTArray* declList = new_ast_array();
     expectNext(ps, TOK_LBRACKET);
-    // TODO: The rest of the block
+
+    while (lookAheadToken(ps).type != TOK_RBRACKET) {
+        AST* declNode = decl(ps);
+        push_ast_node(declList, declNode);
+    }
+
     expectNext(ps, TOK_RBRACKET);
+
+    return new_ast((AST){
+        .type = AST_BODY,
+        .data = {
+            .AST_BODY = { .decls = declList }
+        }
+    });
 }
 
-ASTArray init_ast_array() {
-    ASTArray result;
-    result.capacity = 0;
-    result.count = 0;
-    result.nodes = NULL;
+// <decl> ::= <var-decl> | <stmt>
+static AST* decl(ParserState* ps) {
+    // Assume only a declaration node of a 'let' statement right now
+    Token next = lookAheadToken(ps);
+
+    switch (next.type) {
+        case TOK_KW_LET:
+            return varDecl(ps);
+
+        default:
+            reportUnexpectedToken(ps, next);
+    }
+}
+
+// <var-decl> ::= "let" <ident> ( "=" <expr> )? ";"
+static AST* varDecl(ParserState* ps) {
+    expectNext(ps, TOK_KW_LET);
+    Token varName = expectNext(ps, TOK_IDENT);
+
+    // check for assignments here: XXX
+    // expectNext(ps, TOK_ASSIGN);
+
+    expectNext(ps, TOK_SEMI);
+
+    return new_ast((AST) {
+        .type = AST_VAR_DECL,
+        .data = {
+            .AST_VAR_DECL = { .name = lexemeName(&ps->ls, varName), .initial = NULL }
+        }
+    });
+}
+
+ASTArray* new_ast_array() {
+    ASTArray* result = malloc(sizeof(ASTArray));
+    result->capacity = 0;
+    result->count = 0;
+    result->nodes = NULL;
     return result;
 }
 

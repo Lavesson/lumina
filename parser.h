@@ -14,11 +14,15 @@ struct AST {
     enum {
         AST_TOPLEVEL_STMT_LIST,
         AST_FN_DEFINITION,
+        AST_BODY,
+        AST_VAR_DECL,
     } type;
 
     union {
         struct { char* name; AST* body; } AST_FN_DEFINITION;
-        struct { ASTArray statements; } AST_TOPLEVEL_STMT_LIST;
+        struct { ASTArray* statements; } AST_TOPLEVEL_STMT_LIST;
+        struct { ASTArray* decls; } AST_BODY;
+        struct { char* name; AST* initial; } AST_VAR_DECL;
     } data;
 };
 
