@@ -1,5 +1,6 @@
 #include <malloc.h>
 #include <stdlib.h>
+#include <assert.h>
 #include "parser.h"
 
 static AST* funcDefinition(ParserState* ps);
@@ -15,6 +16,8 @@ static AST* decl(ParserState* ps);
 
 static AST* varDecl(ParserState* ps);
 
+static AST* expr(ParserState* ps);
+
 AST* new_ast(AST node) {
     AST* astPtr = malloc(sizeof(AST));
     if (astPtr) { *astPtr = node; }
@@ -23,6 +26,10 @@ AST* new_ast(AST node) {
 
 static Token lookAheadToken(ParserState* ps) {
     return lex_lookaheadToken(&ps->ls);
+}
+
+static enum TokenType lookAheadType(ParserState* ps) {
+    return lookAheadToken(ps).type;
 }
 
 static void reportUnexpectedToken(ParserState* ps, Token t) {
@@ -174,18 +181,64 @@ static AST* decl(ParserState* ps) {
 static AST* varDecl(ParserState* ps) {
     expectNext(ps, TOK_KW_LET);
     Token varName = expectNext(ps, TOK_IDENT);
+    AST* initial = NULL;
 
-    // check for assignments here: XXX
-    // expectNext(ps, TOK_ASSIGN);
+    // Optional variable initializer:
+    if (lookAheadType(ps) != TOK_SEMI) {
+        // check for assignments here: XXX
+         expectNext(ps, TOK_ASSIGN);
+         initial = expr(ps);
+    }
 
     expectNext(ps, TOK_SEMI);
 
     return new_ast((AST) {
         .type = AST_VAR_DECL,
         .data = {
-            .AST_VAR_DECL = { .name = lexemeName(&ps->ls, varName), .initial = NULL }
+            .AST_VAR_DECL = { .name = lexemeName(&ps->ls, varName), .initial = initial }
         }
     });
+}
+
+// Helper to extract basic type information about the literal:
+static AST* numericLiteral(ParserState* ps, Token t) {
+    assert(t.type == TOK_NUMBER);
+
+    AST* node = NULL;
+    char* value = lexemeName(&ps->ls, t);
+
+    if (strchr(value, '.') != NULL) {
+        // Parse as float
+        node = new_ast((AST) {
+            .type = AST_LIT_FLOAT,
+            .data = { .AST_LIT_FLOAT = { .value = strtof(value, NULL) } }
+        });
+    } else {
+        // Parse as int
+        node = new_ast((AST) {
+            .type = AST_LIT_INTEGER,
+            .data = { .AST_LIT_INTEGER = { .value = (int)strtol(value, NULL, 10) } }
+        });
+    }
+
+    free(value);
+    return node;
+}
+
+static AST* expr(ParserState* ps) {
+    // These are primary expressions and not *just* literals, since
+    // we might have a parenthesis-enclosed expression at the same
+    // level of precedence. It should probably be parsed in a new
+    // rule later:
+    Token next = lex_nextToken(&ps->ls);
+
+    switch (next.type) {
+        case TOK_NUMBER:
+            return numericLiteral(ps, next);
+
+        default:
+            reportUnexpectedToken(ps, next);
+    }
 }
 
 ASTArray* new_ast_array() {

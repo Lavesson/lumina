@@ -16,6 +16,8 @@ struct AST {
         AST_FN_DEFINITION,
         AST_BODY,
         AST_VAR_DECL,
+        AST_LIT_FLOAT,
+        AST_LIT_INTEGER,
     } type;
 
     union {
@@ -23,6 +25,8 @@ struct AST {
         struct { ASTArray* statements; } AST_TOPLEVEL_STMT_LIST;
         struct { ASTArray* decls; } AST_BODY;
         struct { char* name; AST* initial; } AST_VAR_DECL;
+        struct { int value; } AST_LIT_INTEGER;
+        struct { float value; } AST_LIT_FLOAT;
     } data;
 };
 

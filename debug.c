@@ -133,8 +133,18 @@ void debug_printAst(AST* ast) {
             }
             break;
         }
-        case AST_VAR_DECL:
-            printf("(decl %s)", ast->data.AST_VAR_DECL.name);
+        case AST_VAR_DECL: {
+            printf("(decl %s ", ast->data.AST_VAR_DECL.name);
+            debug_printAst(ast->data.AST_VAR_DECL.initial);
+            printf(")");
+
+            break;
+        }
+        case AST_LIT_FLOAT:
+            printf("%f", ast->data.AST_LIT_FLOAT.value);
+            break;
+        case AST_LIT_INTEGER:
+            printf("%d", ast->data.AST_LIT_INTEGER.value);
             break;
     }
 }
