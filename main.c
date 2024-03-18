@@ -4,7 +4,7 @@
 int main() {
     ParserState ps;
     p_initializeState(&ps);
-    p_parse("../test-files/addition-subtraction.lum", &ps);
+    p_parse("../test-files/unary-ops.lum", &ps);
     debug_printAst(ps.ast);
 
     return 0;

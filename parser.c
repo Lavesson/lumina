@@ -22,6 +22,8 @@ static AST* eqExpr(ParserState* ps);
 static AST* primaryExpr(ParserState* ps);
 static AST* cmpExpr(ParserState* ps);
 static AST* termExpr(ParserState* ps);
+static AST* factorExpr(ParserState* ps);
+static AST* unaryExpr(ParserState* ps);
 static AST* binaryOperatorExpr(
     ParserState* ps, const enum TokenType* allowedFollowOps, int opCount, AST* (*nextRule)(ParserState*));
 
@@ -274,7 +276,19 @@ static AST* cmpExpr(ParserState* ps) {
 // termExpr ::= factorExpr ( ( "-" | "+" ) factorExpr )*
 static AST* termExpr(ParserState* ps) {
     enum TokenType ops[2] = {TOK_MINUS, TOK_PLUS};
-    return binaryOperatorExpr(ps, ops, 2, primaryExpr);
+    return binaryOperatorExpr(ps, ops, 2, factorExpr);
+}
+
+// factorExpr ::= unaryExpr ( ( "/" | "*" ) unaryExpr )*
+static AST* factorExpr(ParserState* ps) {
+    enum TokenType ops[2] = {TOK_MULT, TOK_DIV};
+    return binaryOperatorExpr(ps, ops, 2, unaryExpr);
+}
+
+// unary ::= ( "!" | "-" ) unary | callExpr
+static AST* unaryExpr(ParserState* ps) {
+    // TODO: Implement unary expressions
+    return primaryExpr(ps);
 }
 
 // Generic binary op expression helper for rules on the form:
