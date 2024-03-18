@@ -9,6 +9,8 @@ enum TokenType {
     TOK_KW_FN,
     TOK_KW_INT,
     TOK_KW_FLOAT,
+    TOK_KW_FALSE,
+    TOK_KW_TRUE,
     TOK_KW_LET,
     TOK_KW_PUB,
     TOK_KW_RETURN,

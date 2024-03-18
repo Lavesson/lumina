@@ -235,6 +235,7 @@ static Token identifierOrKeyword(LexerState* ls) {
     switch (ls->source[ls->curr]) {
         case 'f': {
             switch (ls->source[ls->curr + 1]) {
+                case 'a': return identifyToken(ls, "false", TOK_KW_FALSE);
                 case 'n': return identifyToken(ls, "fn", TOK_KW_FN);
                 case 'l': return identifyToken(ls, "float", TOK_KW_FLOAT);
             }
@@ -261,6 +262,7 @@ static Token identifierOrKeyword(LexerState* ls) {
             }
         }
 
+        case 't': return identifyToken(ls, "true", TOK_KW_TRUE);
         case 'v': return identifyToken(ls, "void", TOK_KW_VOID);
     }
 
@@ -283,7 +285,6 @@ Token identifyToken(LexerState* ls, char* keyword, enum TokenType type) {
     Token token = identifier(ls);
     size_t kwLength = strlen(keyword);
     if (token.lex.length == kwLength && memcmp(keyword, ls->source + start, kwLength) == 0) {
-        // Needs more checks
         token.type = type;
     }
 

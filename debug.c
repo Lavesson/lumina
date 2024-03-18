@@ -105,6 +105,12 @@ void debug_printToken(LexerState* ls) {
         case TOK_KW_VOID:
             printLexeme("TOK_KW_VOID", ls);
             break;
+        case TOK_KW_FALSE:
+            printLexeme("TOK_KW_FALSE", ls);
+            break;
+        case TOK_KW_TRUE:
+            printLexeme("TOK_KW_TRUE", ls);
+            break;
         default:
             printf("[UNKNOWN TOKEN]\n");
     }
