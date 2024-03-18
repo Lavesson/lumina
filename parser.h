@@ -34,7 +34,7 @@ struct AST {
         struct { float value; } AST_LIT_FLOAT;
         struct { char* value; } AST_LIT_STR;
         struct { bool value; } AST_LIT_BOOL;
-        struct { enum TokenType op; AST* lh; AST* rh } AST_BINARY_EXPR;
+        struct { enum TokenType op; AST* lh; AST* rh; } AST_BINARY_EXPR;
     } data;
 };
 

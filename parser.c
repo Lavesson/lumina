@@ -2,33 +2,28 @@
 #include <stdlib.h>
 #include <assert.h>
 #include "parser.h"
-#include "debug.h"
 
 #define DEBUG_PRINT_TOKENS 0
 
-static const int MAX_BINARY_OP_CHECK = 8;
-
-static AST* funcDefinition(ParserState* ps);
-static AST* topLevelStmtList(ParserState* ps);
 static void paramList(ParserState* ps);
 static void reportError(const char* msg);
-static AST* block(ParserState* ps);
 static char* lexemeName(LexerState* ls, Token token);
 static ASTArray* new_ast_array();
 static void push_ast_node(ASTArray* array, AST* node);
+
+static AST* funcDefinition(ParserState* ps);
+static AST* topLevelStmtList(ParserState* ps);
+static AST* block(ParserState* ps);
 static AST* decl(ParserState* ps);
 static AST* varDecl(ParserState* ps);
 static AST* expr(ParserState* ps);
 static AST* stmt(ParserState *ps);
-static AST* binaryOperatorExpr(ParserState* ps, const enum TokenType* allowedFollowOps, int opCount, AST* (*nextRule)(ParserState*));
-
-static AST *eqExpr(ParserState *ps);
-
-static AST *primaryExpr(ParserState *ps);
-
-static AST *cmpExpr(ParserState *ps);
-
-static AST *termExpr(ParserState *ps);
+static AST* eqExpr(ParserState* ps);
+static AST* primaryExpr(ParserState* ps);
+static AST* cmpExpr(ParserState* ps);
+static AST* termExpr(ParserState* ps);
+static AST* binaryOperatorExpr(
+    ParserState* ps, const enum TokenType* allowedFollowOps, int opCount, AST* (*nextRule)(ParserState*));
 
 AST* new_ast(AST node) {
     AST* astPtr = malloc(sizeof(AST));
@@ -353,6 +348,9 @@ static AST* primaryExpr(ParserState* ps) {
         default:
             reportUnexpectedToken(ps, next);
     }
+
+    // This should never ever be possible. I just want the compiler to shut up.
+    exit(1);
 }
 
 ASTArray* new_ast_array() {
