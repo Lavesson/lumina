@@ -23,6 +23,8 @@ static AST *eqExpr(ParserState *ps);
 
 static AST *primaryExpr(ParserState *ps);
 
+static AST *cmpExpr(ParserState *ps);
+
 AST* new_ast(AST node) {
     AST* astPtr = malloc(sizeof(AST));
     if (astPtr) { *astPtr = node; }
@@ -259,7 +261,7 @@ static AST* expr(ParserState* ps) {
 
 // eqExpr ::= cmpExpr ( ( "!=" | "==" ) cmpExpr )*
 static AST *eqExpr(ParserState *ps) {
-    AST* lh = primaryExpr(ps);
+    AST* lh = cmpExpr(ps);
 
     for (;;) {
         enum TokenType nextToken = lookAheadType(ps);
@@ -270,6 +272,36 @@ static AST *eqExpr(ParserState *ps) {
 
         // Since we know this is an operator we're interested in (same as the lookahead),
         // we can just move past this token and continue parsing:
+        lex_nextToken(&ps->ls);
+
+        AST* rh = cmpExpr(ps);
+        lh = new_ast((AST){
+            .type = AST_BINARY_EXPR,
+            .data = {
+                .AST_BINARY_EXPR = {
+                    .op = nextToken,
+                    .lh = lh,
+                    .rh = rh
+                }
+            }
+        });
+    }
+
+    return lh;
+}
+
+// cmpExpr ::= termExpr ( ( ">" | ">=" | "<" | "<=" ) termExpr )*
+static AST* cmpExpr(ParserState *ps) {
+    AST* lh = primaryExpr(ps);
+
+    for (;;) {
+        enum TokenType nextToken = lookAheadType(ps);
+
+        if (nextToken != TOK_OP_GT && nextToken != TOK_OP_GE && nextToken != TOK_OP_LT && nextToken != TOK_OP_LE) {
+            break;
+        }
+
+        // Move to the next token
         lex_nextToken(&ps->ls);
 
         AST* rh = primaryExpr(ps);

@@ -41,6 +41,10 @@ enum TokenType {
     TOK_DIV_ASSIGN,
     TOK_OP_NE,
     TOK_OP_EQ,
+    TOK_OP_LT,
+    TOK_OP_LE,
+    TOK_OP_GT,
+    TOK_OP_GE,
 };
 
 typedef struct {

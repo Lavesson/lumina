@@ -119,6 +119,18 @@ void debug_printToken(LexerState* ls) {
         case TOK_KW_TRUE:
             printLexeme("TOK_KW_TRUE", ls);
             break;
+        case TOK_OP_LT:
+            printLexeme("TOK_OP_LT", ls);
+            break;
+        case TOK_OP_LE:
+            printLexeme("TOK_OP_LE", ls);
+            break;
+        case TOK_OP_GT:
+            printLexeme("TOK_OP_GT", ls);
+            break;
+        case TOK_OP_GE:
+            printLexeme("TOK_OP_GE", ls);
+            break;
         default:
             printf("[UNKNOWN TOKEN]\n");
     }
@@ -181,6 +193,14 @@ char* operatorName(enum TokenType type) {
             return "!=";
         case TOK_OP_EQ:
             return "==";
+        case TOK_OP_GE:
+            return ">=";
+        case TOK_OP_LT:
+            return "<";
+        case TOK_OP_GT:
+            return ">";
+        case TOK_OP_LE:
+            return "<";
         default:
             return "[UNKNOWN OP]";
     }

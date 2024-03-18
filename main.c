@@ -4,7 +4,7 @@
 int main() {
     ParserState ps;
     p_initializeState(&ps);
-    p_parse("../test-files/equality.lum", &ps);
+    p_parse("../test-files/comparison.lum", &ps);
     debug_printAst(ps.ast);
 
     return 0;

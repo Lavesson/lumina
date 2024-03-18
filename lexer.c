@@ -9,7 +9,7 @@ static void eatLineEnd(LexerState* ls);
 static Token number(LexerState* ls);
 static Token identifierOrKeyword(LexerState* ls);
 static Token identifier(LexerState* ls);
-static Token terminal(LexerState* ls, enum TokenType type);
+static Token single(LexerState* ls, enum TokenType type);
 static Token identifyToken(LexerState* ls, char* keyword, enum TokenType type);
 static Token string(LexerState* ls);
 static void eat(LexerState* ls, size_t n);
@@ -31,27 +31,47 @@ Token readToken(LexerState* ls) {
     while (!atEnd(ls)) {
         switch (current(ls)) {
             case '(':
-                return terminal(ls, TOK_LPAREN);
+                return single(ls, TOK_LPAREN);
             case ')':
-                return terminal(ls, TOK_RPAREN);
+                return single(ls, TOK_RPAREN);
             case '{':
-                return terminal(ls, TOK_LBRACKET);
+                return single(ls, TOK_LBRACKET);
             case '}':
-                return terminal(ls, TOK_RBRACKET);
+                return single(ls, TOK_RBRACKET);
             case ';':
-                return terminal(ls, TOK_SEMI);
+                return single(ls, TOK_SEMI);
             case ',':
-                return terminal(ls, TOK_COMMA);
+                return single(ls, TOK_COMMA);
             case ':':
-                return terminal(ls, TOK_COLON);
+                return single(ls, TOK_COLON);
             case '=':
                 if (next(ls) == '=') {
                     return consumeToken(ls, TOK_OP_EQ, 2);
                 } else {
-                    return terminal(ls, TOK_ASSIGN);
+                    return single(ls, TOK_ASSIGN);
                 }
+            case '!':
+                if (next(ls) == '=') {
+                    return consumeToken(ls, TOK_OP_NE, 2);
+                } else {
+                    break; // TODO: Almost certainly a unary operator
+                }
+            case '<': {
+                if (next(ls) == '=') {
+                    return consumeToken(ls, TOK_OP_LE, 2);
+                } else {
+                    return single(ls, TOK_OP_LT);
+                }
+            }
+            case '>': {
+                if (next(ls) == '=') {
+                    return consumeToken(ls, TOK_OP_GE, 2);
+                } else {
+                    return single(ls, TOK_OP_GT);
+                }
+            }
             case '~':
-                return terminal(ls, TOK_TILDE);
+                return single(ls, TOK_TILDE);
             case '"':
                 return string(ls);
             case '\n':
@@ -70,10 +90,6 @@ Token readToken(LexerState* ls) {
 
                 if (isAlpha(current(ls))) {
                     return identifierOrKeyword(ls);
-                }
-
-                if (current(ls) == '!' && next(ls) == '=') {
-                    return consumeToken(ls, TOK_OP_NE, 2);
                 }
 
                 if (current(ls) == '-') {
@@ -233,10 +249,8 @@ void lex_loadSource(LexerState* ls, const char* path) {
     ls->line = 0;
 }
 
-static Token terminal(LexerState* ls, enum TokenType type) {
-    Token token = createToken(ls, type, 1);
-    eat(ls, 1);
-    return token;
+static Token single(LexerState* ls, enum TokenType type) {
+    return consumeToken(ls, type, 1);
 }
 
 static Token identifierOrKeyword(LexerState* ls) {
