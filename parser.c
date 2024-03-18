@@ -6,6 +6,8 @@
 
 #define DEBUG_PRINT_TOKENS 0
 
+static const int MAX_BINARY_OP_CHECK = 8;
+
 static AST* funcDefinition(ParserState* ps);
 static AST* topLevelStmtList(ParserState* ps);
 static void paramList(ParserState* ps);
@@ -18,12 +20,15 @@ static AST* decl(ParserState* ps);
 static AST* varDecl(ParserState* ps);
 static AST* expr(ParserState* ps);
 static AST* stmt(ParserState *ps);
+static AST* binaryOperatorExpr(ParserState* ps, const enum TokenType* allowedFollowOps, int opCount, AST* (*nextRule)(ParserState*));
 
 static AST *eqExpr(ParserState *ps);
 
 static AST *primaryExpr(ParserState *ps);
 
 static AST *cmpExpr(ParserState *ps);
+
+static AST *termExpr(ParserState *ps);
 
 AST* new_ast(AST node) {
     AST* astPtr = malloc(sizeof(AST));
@@ -260,13 +265,40 @@ static AST* expr(ParserState* ps) {
 }
 
 // eqExpr ::= cmpExpr ( ( "!=" | "==" ) cmpExpr )*
-static AST *eqExpr(ParserState *ps) {
-    AST* lh = cmpExpr(ps);
+static AST *eqExpr(ParserState* ps) {
+    enum TokenType ops[2] = {TOK_OP_NE, TOK_OP_EQ};
+    return binaryOperatorExpr(ps, ops, 2, cmpExpr);
+}
+
+// cmpExpr ::= termExpr ( ( ">" | ">=" | "<" | "<=" ) termExpr )*
+static AST* cmpExpr(ParserState* ps) {
+    enum TokenType ops[4] = {TOK_OP_GT, TOK_OP_GE, TOK_OP_LT, TOK_OP_LE};
+    return binaryOperatorExpr(ps, ops, 4, termExpr);
+}
+
+// termExpr ::= factorExpr ( ( "-" | "+" ) factorExpr )*
+static AST* termExpr(ParserState* ps) {
+    enum TokenType ops[2] = {TOK_MINUS, TOK_PLUS};
+    return binaryOperatorExpr(ps, ops, 2, primaryExpr);
+}
+
+// Generic binary op expression helper for rules on the form:
+// thisRule ::= nextRule ( ( op1 | op2 | ... ) nextRule )*
+static AST* binaryOperatorExpr(ParserState* ps, const enum TokenType* allowedFollowOps, int opCount, AST* (*nextRule)(ParserState*)) {
+    AST* lh = nextRule(ps);
 
     for (;;) {
         enum TokenType nextToken = lookAheadType(ps);
+        bool shouldChain = false;
 
-        if (nextToken != TOK_OP_NE && nextToken != TOK_OP_EQ) {
+        for (int i = 0; i < opCount; ++i) {
+            if (allowedFollowOps[i] == nextToken) {
+                shouldChain = true;
+                break;
+            }
+        }
+
+        if (!shouldChain) {
             break;
         }
 
@@ -274,37 +306,7 @@ static AST *eqExpr(ParserState *ps) {
         // we can just move past this token and continue parsing:
         lex_nextToken(&ps->ls);
 
-        AST* rh = cmpExpr(ps);
-        lh = new_ast((AST){
-            .type = AST_BINARY_EXPR,
-            .data = {
-                .AST_BINARY_EXPR = {
-                    .op = nextToken,
-                    .lh = lh,
-                    .rh = rh
-                }
-            }
-        });
-    }
-
-    return lh;
-}
-
-// cmpExpr ::= termExpr ( ( ">" | ">=" | "<" | "<=" ) termExpr )*
-static AST* cmpExpr(ParserState *ps) {
-    AST* lh = primaryExpr(ps);
-
-    for (;;) {
-        enum TokenType nextToken = lookAheadType(ps);
-
-        if (nextToken != TOK_OP_GT && nextToken != TOK_OP_GE && nextToken != TOK_OP_LT && nextToken != TOK_OP_LE) {
-            break;
-        }
-
-        // Move to the next token
-        lex_nextToken(&ps->ls);
-
-        AST* rh = primaryExpr(ps);
+        AST* rh = nextRule(ps);
         lh = new_ast((AST){
             .type = AST_BINARY_EXPR,
             .data = {

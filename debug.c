@@ -201,6 +201,14 @@ char* operatorName(enum TokenType type) {
             return ">";
         case TOK_OP_LE:
             return "<";
+        case TOK_PLUS:
+            return "+";
+        case TOK_MINUS:
+            return "-";
+        case TOK_MULT:
+            return "*";
+        case TOK_DIV:
+            return "/";
         default:
             return "[UNKNOWN OP]";
     }
