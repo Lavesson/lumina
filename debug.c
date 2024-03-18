@@ -184,6 +184,11 @@ void debug_printAst(AST* ast) {
             debug_printAst(ast->data.AST_BINARY_EXPR.rh);
             printf(")");
             break;
+        case AST_UNARY_EXPR:
+            printf("(%s ", operatorName(ast->data.AST_UNARY_EXPR.op));
+            debug_printAst(ast->data.AST_UNARY_EXPR.expr);
+            printf(")");
+            break;
     }
 }
 
@@ -209,6 +214,8 @@ char* operatorName(enum TokenType type) {
             return "*";
         case TOK_DIV:
             return "/";
+        case TOK_OP_NOT:
+            return "!";
         default:
             return "[UNKNOWN OP]";
     }

@@ -45,6 +45,7 @@ enum TokenType {
     TOK_OP_LE,
     TOK_OP_GT,
     TOK_OP_GE,
+    TOK_OP_NOT,
 };
 
 typedef struct {

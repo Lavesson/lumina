@@ -54,7 +54,7 @@ Token readToken(LexerState* ls) {
                 if (next(ls) == '=') {
                     return consumeToken(ls, TOK_OP_NE, 2);
                 } else {
-                    break; // TODO: Almost certainly a unary operator
+                    return single(ls, TOK_OP_NOT);
                 }
             case '<': {
                 if (next(ls) == '=') {

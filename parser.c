@@ -287,8 +287,21 @@ static AST* factorExpr(ParserState* ps) {
 
 // unary ::= ( "!" | "-" ) unary | callExpr
 static AST* unaryExpr(ParserState* ps) {
-    // TODO: Implement unary expressions
-    return primaryExpr(ps);
+    switch (lookAheadType(ps)) {
+        case TOK_OP_NOT:
+        case TOK_MINUS: {
+            Token next = lex_nextToken(&ps->ls);
+            return new_ast((AST) {
+                .type = AST_UNARY_EXPR,
+                .data = {
+                    .AST_UNARY_EXPR = {.op = next.type, .expr = unaryExpr(ps)}
+                }
+            });
+        }
+        default:
+            // TODO: Route this to call expressions instead
+            return primaryExpr(ps);
+    }
 }
 
 // Generic binary op expression helper for rules on the form:
