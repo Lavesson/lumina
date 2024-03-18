@@ -2,6 +2,9 @@
 #include <stdlib.h>
 #include <assert.h>
 #include "parser.h"
+#include "debug.h"
+
+#define DEBUG_PRINT_TOKENS 0
 
 static AST* funcDefinition(ParserState* ps);
 static AST* topLevelStmtList(ParserState* ps);
@@ -225,6 +228,13 @@ static AST* numericLiteral(ParserState* ps, Token t) {
     return node;
 }
 
+// TODO: Basically, this chain of stuff - right now expr mainly handles primary expressions
+// expr ::= cmp ( ( "!=" | "==" ) cmp )*
+// cmp ::= term ( ( ">" | ">=" | "<" | "<=" ) term )*
+// term ::= factor ( ( "-" | "+" ) factor )*
+// factor ::= unary ( ( "/" | "*" ) unary )*
+// unary ::= ( "!" | "-" ) unary | primary
+// primary ::= NUMBER | STRING | "true" | "false" | "nil" | "(" expression ")"
 static AST* expr(ParserState* ps) {
     // These are primary expressions and not *just* literals, since
     // we might have a parenthesis-enclosed expression at the same
@@ -233,6 +243,18 @@ static AST* expr(ParserState* ps) {
     Token next = lex_nextToken(&ps->ls);
 
     switch (next.type) {
+        case TOK_KW_FALSE:
+            return new_ast((AST) {
+                .type = AST_LIT_BOOL,
+                .data = {.AST_LIT_BOOL = {.value = false}}
+            });
+
+        case TOK_KW_TRUE:
+            return new_ast((AST) {
+                .type = AST_LIT_BOOL,
+                .data = {.AST_LIT_BOOL = {.value = true}}
+            });
+
         case TOK_NUMBER:
             return numericLiteral(ps, next);
 
@@ -257,7 +279,19 @@ ASTArray* new_ast_array() {
 
 void p_parse(const char* sourceFile, ParserState* ps) {
     lex_loadSource(&ps->ls, sourceFile);
+
+#if DEBUG_PRINT_TOKENS
+    for (;;) {
+        Token t = lex_nextToken(&ps->ls);
+        debug_printToken(&ps->ls);
+
+        if (t.type == TOK_END) {
+            break;
+        }
+    }
+#else
     ps->ast = topLevelStmtList(ps);
+#endif
 }
 
 void p_initializeState(ParserState* state) {

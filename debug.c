@@ -154,6 +154,8 @@ void debug_printAst(AST* ast) {
             break;
         case AST_LIT_STR:
             printf("\"%s\"", ast->data.AST_LIT_STR.value);
+        case AST_LIT_BOOL:
+            printf("%s", ast->data.AST_LIT_BOOL.value ? "true" : "false");
             break;
     }
 }

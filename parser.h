@@ -1,5 +1,7 @@
 #ifndef LUMINA_PARSER_H
 #define LUMINA_PARSER_H
+
+#include <stdbool.h>
 #include "lexer.h"
 
 typedef struct AST AST;
@@ -19,6 +21,7 @@ struct AST {
         AST_LIT_FLOAT,
         AST_LIT_INTEGER,
         AST_LIT_STR,
+        AST_LIT_BOOL,
     } type;
 
     union {
@@ -29,6 +32,7 @@ struct AST {
         struct { int value; } AST_LIT_INTEGER;
         struct { float value; } AST_LIT_FLOAT;
         struct { char* value; } AST_LIT_STR;
+        struct { bool value; } AST_LIT_BOOL;
     } data;
 };
 
