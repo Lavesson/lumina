@@ -188,7 +188,6 @@ static AST* varDecl(ParserState* ps) {
 
     // Optional variable initializer:
     if (lookAheadType(ps) != TOK_SEMI) {
-        // check for assignments here: XXX
          expectNext(ps, TOK_ASSIGN);
          initial = expr(ps);
     }
