@@ -39,6 +39,8 @@ enum TokenType {
     TOK_MULT_ASSIGN,
     TOK_DIV,
     TOK_DIV_ASSIGN,
+    TOK_OP_NE,
+    TOK_OP_EQ,
 };
 
 typedef struct {

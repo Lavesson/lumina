@@ -4,8 +4,16 @@
 
 static void printLexeme(const char* tokenName, LexerState* ls);
 
+char *operatorName(enum TokenType type);
+
 void debug_printToken(LexerState* ls) {
     switch (ls->current.type) {
+        case TOK_OP_EQ:
+            printLexeme("TOK_OP_EQ", ls);
+            break;
+        case TOK_OP_NE:
+            printLexeme("TOK_OP_NE", ls);
+            break;
         case TOK_ERROR:
             printLexeme("TOK_ERROR", ls);
             break;
@@ -157,6 +165,24 @@ void debug_printAst(AST* ast) {
         case AST_LIT_BOOL:
             printf("%s", ast->data.AST_LIT_BOOL.value ? "true" : "false");
             break;
+        case AST_BINARY_EXPR:
+            printf("(%s ", operatorName(ast->data.AST_BINARY_EXPR.op));
+            debug_printAst(ast->data.AST_BINARY_EXPR.lh);
+            printf(" ");
+            debug_printAst(ast->data.AST_BINARY_EXPR.rh);
+            printf(")");
+            break;
+    }
+}
+
+char* operatorName(enum TokenType type) {
+    switch (type) {
+        case TOK_OP_NE:
+            return "!=";
+        case TOK_OP_EQ:
+            return "==";
+        default:
+            return "[UNKNOWN OP]";
     }
 }
 

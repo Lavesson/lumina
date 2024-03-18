@@ -14,12 +14,14 @@ static AST* block(ParserState* ps);
 static char* lexemeName(LexerState* ls, Token token);
 static ASTArray* new_ast_array();
 static void push_ast_node(ASTArray* array, AST* node);
-
 static AST* decl(ParserState* ps);
-
 static AST* varDecl(ParserState* ps);
-
 static AST* expr(ParserState* ps);
+static AST* stmt(ParserState *ps);
+
+static AST *eqExpr(ParserState *ps);
+
+static AST *primaryExpr(ParserState *ps);
 
 AST* new_ast(AST node) {
     AST* astPtr = malloc(sizeof(AST));
@@ -176,8 +178,17 @@ static AST* decl(ParserState* ps) {
             return varDecl(ps);
 
         default:
-            reportUnexpectedToken(ps, next);
+            // Assume statement and let deeper parser rules handle error reporting if necessary:
+            return stmt(ps);
+//            reportUnexpectedToken(ps, next);
     }
+}
+
+static AST* stmt(ParserState* ps) {
+    // Statements are basically assumed to be expression statements only, right now:
+    AST* expression = expr(ps);
+    expectNext(ps, TOK_SEMI);
+    return expression;
 }
 
 // <var-decl> ::= "let" <ident> ( "=" <expr> )? ";"
@@ -228,19 +239,61 @@ static AST* numericLiteral(ParserState* ps, Token t) {
 }
 
 // TODO: Basically, this chain of stuff - right now expr mainly handles primary expressions
+// NOTE: We'll probably end up adding a few classic statements such as anything involving control
+// flow here too. Also things such as pattern matching will end up as expressions.
+// Loops, I suppose will be statements.
+//
 // expr ::= cmp ( ( "!=" | "==" ) cmp )*
 // cmp ::= term ( ( ">" | ">=" | "<" | "<=" ) term )*
 // term ::= factor ( ( "-" | "+" ) factor )*
 // factor ::= unary ( ( "/" | "*" ) unary )*
-// unary ::= ( "!" | "-" ) unary | primary
+// unary ::= ( "!" | "-" ) unary | call
+// call ::= primary ( "(" args? ")" )*
 // primary ::= NUMBER | STRING | "true" | "false" | "nil" | "(" expression ")"
+
+// expr ::= eqExpr
 static AST* expr(ParserState* ps) {
+    // Assume only equality right now - we'll handle more cases here later on, such as if expressions etc
+    return eqExpr(ps);
+}
+
+// eqExpr ::= cmpExpr ( ( "!=" | "==" ) cmpExpr )*
+static AST *eqExpr(ParserState *ps) {
+    AST* lh = primaryExpr(ps);
+
+    for (;;) {
+        enum TokenType nextToken = lookAheadType(ps);
+
+        if (nextToken != TOK_OP_NE && nextToken != TOK_OP_EQ) {
+            break;
+        }
+
+        // Since we know this is an operator we're interested in (same as the lookahead),
+        // we can just move past this token and continue parsing:
+        lex_nextToken(&ps->ls);
+
+        AST* rh = primaryExpr(ps);
+        lh = new_ast((AST){
+            .type = AST_BINARY_EXPR,
+            .data = {
+                .AST_BINARY_EXPR = {
+                    .op = nextToken,
+                    .lh = lh,
+                    .rh = rh
+                }
+            }
+        });
+    }
+
+    return lh;
+}
+
+static AST* primaryExpr(ParserState* ps) {
     // These are primary expressions and not *just* literals, since
     // we might have a parenthesis-enclosed expression at the same
     // level of precedence. It should probably be parsed in a new
     // rule later:
     Token next = lex_nextToken(&ps->ls);
-
     switch (next.type) {
         case TOK_KW_FALSE:
             return new_ast((AST) {

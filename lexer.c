@@ -45,7 +45,11 @@ Token readToken(LexerState* ls) {
             case ':':
                 return terminal(ls, TOK_COLON);
             case '=':
-                return terminal(ls, TOK_ASSIGN);
+                if (next(ls) == '=') {
+                    return consumeToken(ls, TOK_OP_EQ, 2);
+                } else {
+                    return terminal(ls, TOK_ASSIGN);
+                }
             case '~':
                 return terminal(ls, TOK_TILDE);
             case '"':
@@ -66,6 +70,10 @@ Token readToken(LexerState* ls) {
 
                 if (isAlpha(current(ls))) {
                     return identifierOrKeyword(ls);
+                }
+
+                if (current(ls) == '!' && next(ls) == '=') {
+                    return consumeToken(ls, TOK_OP_NE, 2);
                 }
 
                 if (current(ls) == '-') {
