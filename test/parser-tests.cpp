@@ -156,21 +156,23 @@ TEST(ParserTests, FunctionDefinitions) {
 }
 
 TEST(ParserTests, FunctionWithSimpleDeclarationInBody) {
-    expectTree(R"(fn main() {
+    expectTree(R"(
+fn main() {
     let x;
 })", top({
        AST_NODE(
            AST_FN_DEFINITION,
            astStr("main"),
            block({
-               AST_NODE(AST_VAR_DECL, astStr("x"), NULL)
+               AST_NODE(AST_VAR_DECL, astStr("x"), nullptr)
            })
        )
     }));
 }
 
 TEST(ParserTests, FunctionWithDeclarationAndInitializerInBody) {
-    expectTree(R"(fn main() {
+    expectTree(R"(
+fn main() {
     let x = 2;
 })", top({
        AST_NODE(
@@ -179,6 +181,26 @@ TEST(ParserTests, FunctionWithDeclarationAndInitializerInBody) {
            block({
                AST_NODE(AST_VAR_DECL, astStr("x"),
                     AST_NODE(AST_LIT_INTEGER, 2))
+           })
+       )
+    }));
+}
+
+TEST(ParserTests, CalculatedVarInitializer) {
+    expectTree(R"(
+fn main() {
+    let x = 1 + 2 * 3;
+})", top({
+       AST_NODE(
+           AST_FN_DEFINITION,
+           astStr("main"),
+           block({
+               AST_NODE(AST_VAR_DECL, astStr("x"),
+                    AST_NODE(AST_BINARY_EXPR, TOK_PLUS,
+                         AST_NODE(AST_LIT_INTEGER, 1),
+                         AST_NODE(AST_BINARY_EXPR, TOK_MULT,
+                              AST_NODE(AST_LIT_INTEGER, 2),
+                              AST_NODE(AST_LIT_INTEGER, 3))))
            })
        )
     }));
