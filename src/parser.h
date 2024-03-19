@@ -18,7 +18,8 @@ typedef struct {
     LexerState ls;
 } ParserState;
 
-void p_initializeState(ParserState* state);
+void p_initParser(ParserState* state);
+void p_clearParserState(ParserState* state);
 void p_parse(char* src, ParserState* ps);
 
 #endif //LUMINA_PARSER_H

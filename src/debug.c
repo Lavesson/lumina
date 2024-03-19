@@ -136,32 +136,30 @@ void debug_printToken(LexerState* ls) {
     }
 }
 
-void debug_printAst(AST* ast) {
-    if (!ast) { return; }
-
+static void printAst(AST* ast) {
     switch (ast->type) {
         case AST_TOPLEVEL_STMT_LIST: {
             int count = ast->data.AST_TOPLEVEL_STMT_LIST.statements->count;
             for (int i = 0; i < count; ++i) {
-                debug_printAst(ast->data.AST_TOPLEVEL_STMT_LIST.statements->nodes[i]);
+                printAst(ast->data.AST_TOPLEVEL_STMT_LIST.statements->nodes[i]);
             }
             break;
         }
         case AST_FN_DEFINITION:
             printf("(fn %s () ", ast->data.AST_FN_DEFINITION.name);
-            debug_printAst(ast->data.AST_FN_DEFINITION.body);
+            printAst(ast->data.AST_FN_DEFINITION.body);
             printf(")");
             break;
         case AST_BODY: {
             int count = ast->data.AST_BODY.decls->count;
             for (int i = 0; i < count; ++i) {
-                debug_printAst(ast->data.AST_BODY.decls->nodes[i]);
+                printAst(ast->data.AST_BODY.decls->nodes[i]);
             }
             break;
         }
         case AST_VAR_DECL: {
             printf("(decl %s ", ast->data.AST_VAR_DECL.name);
-            debug_printAst(ast->data.AST_VAR_DECL.initial);
+            printAst(ast->data.AST_VAR_DECL.initial);
             printf(")");
 
             break;
@@ -179,17 +177,24 @@ void debug_printAst(AST* ast) {
             break;
         case AST_BINARY_EXPR:
             printf("(%s ", operatorName(ast->data.AST_BINARY_EXPR.op));
-            debug_printAst(ast->data.AST_BINARY_EXPR.lh);
+            printAst(ast->data.AST_BINARY_EXPR.lh);
             printf(" ");
-            debug_printAst(ast->data.AST_BINARY_EXPR.rh);
+            printAst(ast->data.AST_BINARY_EXPR.rh);
             printf(")");
             break;
         case AST_UNARY_EXPR:
             printf("(%s ", operatorName(ast->data.AST_UNARY_EXPR.op));
-            debug_printAst(ast->data.AST_UNARY_EXPR.expr);
+            printAst(ast->data.AST_UNARY_EXPR.expr);
             printf(")");
             break;
     }
+}
+
+void debug_printAst(AST* ast) {
+    if (!ast) { return; }
+    printf("AST: ");
+    printAst(ast);
+    printf("\n");
 }
 
 char* operatorName(enum TokenType type) {

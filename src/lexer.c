@@ -239,6 +239,14 @@ void lex_initLexer(char* src, LexerState* ls) {
     ls->line = 0;
 }
 
+void lex_clearLexerState(LexerState* ls) {
+    free(ls->source);
+    ls->source = NULL;
+    ls->curr = 0;
+    ls->line = 0;
+    ls->length = 0;
+}
+
 static Token single(LexerState* ls, enum TokenType type) {
     return consumeToken(ls, type, 1);
 }

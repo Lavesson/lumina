@@ -8,7 +8,6 @@
 static void paramList(ParserState* ps);
 static void reportError(const char* msg);
 static char* lexemeName(LexerState* ls, Token token);
-static void push_ast_node(ASTArray* array, AST* node);
 
 static AST* funcDefinition(ParserState* ps);
 static AST* topLevelStmtList(ParserState* ps);
@@ -27,7 +26,7 @@ static AST* binaryOperatorExpr(
     ParserState* ps, const enum TokenType* allowedFollowOps, int opCount, AST* (*nextRule)(ParserState*));
 
 // This is just me being lazy, so I don't have to prefix with p_ each time I create an AST node internally:
-static AST* new_ast(AST node) { return p_new_ast(node); }
+static AST* new_ast(AST node) { return ast_new_node(node); }
 
 static Token lookAheadToken(ParserState* ps) {
     return lex_lookaheadToken(&ps->ls);
@@ -68,7 +67,7 @@ static AST* topLevelStmtList(ParserState* ps) {
         .type = AST_TOPLEVEL_STMT_LIST,
         .data = {
             .AST_TOPLEVEL_STMT_LIST = {
-                .statements = new_ast_array()
+                .statements = ast_new_array()
             }
         }
     });
@@ -82,7 +81,7 @@ static AST* topLevelStmtList(ParserState* ps) {
 
         switch (token.type) {
             case TOK_KW_FN:
-                push_ast_node(
+                ast_push_node(
                     programStmtList->data.AST_TOPLEVEL_STMT_LIST.statements,
                     funcDefinition(ps));
                 break;
@@ -93,26 +92,6 @@ static AST* topLevelStmtList(ParserState* ps) {
     }
 
     return programStmtList;
-}
-
-static void push_ast_node(ASTArray* array, AST* node) {
-    const int MIN_CAPACITY = 8;
-
-    if (array->capacity < array->count + 1) {
-        array->capacity = array->capacity < MIN_CAPACITY
-            ? MIN_CAPACITY
-            : array->capacity * 2;
-
-        AST** newNodeSpace = realloc(array->nodes, sizeof(AST*) * array->capacity);
-        if (newNodeSpace) {
-            array->nodes = newNodeSpace;
-        } else {
-            printf("Out of memory");
-            exit(1);
-        }
-    }
-
-    array->nodes[array->count++] = node;
 }
 
 // <fn> ::= "fn" "ident" <param-list> <block>
@@ -150,12 +129,12 @@ static void paramList(ParserState* ps) {
 
 // <block> ::= "{" <decl>* "}"
 static AST* block(ParserState* ps) {
-    ASTArray* declList = new_ast_array();
+    ASTArray* declList = ast_new_array();
     expectNext(ps, TOK_LBRACKET);
 
     while (lookAheadToken(ps).type != TOK_RBRACKET) {
         AST* declNode = decl(ps);
-        push_ast_node(declList, declNode);
+        ast_push_node(declList, declNode);
     }
 
     expectNext(ps, TOK_RBRACKET);
@@ -393,7 +372,14 @@ void p_parse(char* src, ParserState* ps) {
 #endif
 }
 
-void p_initializeState(ParserState* state) {
+void p_initParser(ParserState* state) {
+    state->ast = NULL;
+    state->result = UNDEFINED;
+}
+
+void p_clearParserState(ParserState* state) {
+    ast_free_node(state->ast);
+    lex_clearLexerState(&state->ls);
     state->ast = NULL;
     state->result = UNDEFINED;
 }

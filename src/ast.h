@@ -38,10 +38,43 @@ struct AST {
     } data;
 };
 
+/**
+ * Create a new AST node
+ * @param node The content of the new node
+ * @return an allocated pointer containing the node data
+ */
+AST* ast_new_node(AST node);
 
-AST* p_new_ast(AST node);
-void p_free_ast(AST* tree);
-ASTArray* new_ast_array();
-void free_ast_array(ASTArray* array);
+/**
+ * Recursively frees the memory of an AST
+ * @param node the root node of an AST to free
+ */
+void ast_free_node(AST* node);
+
+/**
+ * Create a new dynamic array of AST nodes. The array will grow
+ * dynamically by doubling it size at each boundary
+ * @return A new (dynamic) AST node array
+ */
+ASTArray* ast_new_array();
+
+/**
+ * Free the memory of an array that was previously allocated using ast_new_array
+ *
+ * IMPORTANT NOTE: If this is part of an AST, you don't need to call this function
+ * as long as you're using ast_free_node to free the AST. In that case, ast_free_node
+ * will call this function when necessary, and ast_free_array will recursively call
+ * back into ast_free_node for each node in the array
+ *
+ * @param array The array to free
+ */
+void ast_free_array(ASTArray* array);
+
+/**
+ * Push a new node to a dynamic AST array, potentially growing the array
+ * @param array The array to push to
+ * @param node The new node to push to the end of the array
+ */
+void ast_push_node(ASTArray* array, AST* node);
 
 #endif //LUMINA_AST_H
