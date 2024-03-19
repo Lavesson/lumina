@@ -24,6 +24,10 @@ static AST* unaryExpr(ParserState* ps);
 static AST* binaryOperatorExpr(
     ParserState* ps, const enum TokenType* allowedFollowOps, int opCount, AST* (*nextRule)(ParserState*));
 
+static AST* callExpr(ParserState* ps);
+
+static AST* callList(ParserState* ps, AST* callNode);
+
 // This is just me being lazy, so I don't have to prefix with p_ each time I create an AST node internally:
 static AST* new_ast(AST node) { return ast_new_node(node); }
 
@@ -273,9 +277,44 @@ static AST* unaryExpr(ParserState* ps) {
             });
         }
         default:
+            return callExpr(ps);
             // TODO: Route this to call expressions instead
-            return primaryExpr(ps);
     }
+}
+
+// callExpr ::= primaryExpr ( callList )*
+static AST* callExpr(ParserState* ps) {
+    AST* expr = primaryExpr(ps);
+
+    // Check if this is a call, or just a primary expression:
+    for (;;) {
+        if (lookAheadType(ps) == TOK_LPAREN) {
+            expr = callList(ps, expr);
+        } else {
+            break;
+        }
+    }
+
+    return expr;
+}
+
+// callList ::= "(" args? ")"
+static AST* callList(ParserState* ps, AST* callNode) {
+    expectNext(ps, TOK_LPAREN);
+
+    // TODO: Check for arguments here
+    ASTArray* args = ast_new_array();
+
+    expectNext(ps, TOK_RPAREN);
+
+    return ast_new_node((AST) {
+        .type = AST_FUNCTION_CALL,
+        .data = { .AST_FUNCTION_CALL = {
+            .callNode = callNode,
+            .args = args
+            }
+        }
+    });
 }
 
 // Generic binary op expression helper for rules on the form:
@@ -344,6 +383,12 @@ static AST* primaryExpr(ParserState* ps) {
             return new_ast((AST){
                 .type = AST_LIT_STR,
                 .data = { .AST_LIT_STR = { .value = lexemeName(&ps->ls, next) } }
+            });
+
+        case TOK_IDENT:
+            return new_ast((AST){
+                .type = AST_VAR_EXPR,
+                .data = { .AST_VAR_EXPR = { .name = lexemeName(&ps->ls, next) } }
             });
 
         default:

@@ -21,6 +21,8 @@ typedef enum {
     AST_LIT_BOOL,
     AST_BINARY_EXPR,
     AST_UNARY_EXPR,
+    AST_FUNCTION_CALL,
+    AST_VAR_EXPR,
 } AstType;
 
 
@@ -38,6 +40,8 @@ struct AST {
         struct { bool value; } AST_LIT_BOOL;
         struct { enum TokenType op; AST* lh; AST* rh; } AST_BINARY_EXPR;
         struct { enum TokenType op; AST* expr; } AST_UNARY_EXPR;
+        struct { AST* callNode; ASTArray* args; } AST_FUNCTION_CALL;
+        struct { char* name; } AST_VAR_EXPR;
     } data;
 };
 

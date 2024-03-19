@@ -107,27 +107,26 @@ void compareNodes(AST* actual, AST* expected) {
     }
 }
 
-// Helper to wrap a list of AST nodes in a top level statement list,
-// in order to make hand-rolled ASTs in the tests a bit easier to read
-AST* top(std::vector<AST*> rest) {
+// Helper to turn a C++ vector into an ASTArray
+ASTArray* nodeList(const std::vector<AST*>& nodes) {
     auto array = ast_new_array();
 
-    for (const auto node: rest) {
+    for (const auto node: nodes) {
         ast_push_node(array, node);
     }
 
-    return AST_NODE(AST_TOPLEVEL_STMT_LIST, array);
+    return array;
+}
+
+// Helper to wrap a list of AST nodes in a top level statement list,
+// in order to make hand-rolled ASTs in the tests a bit easier to read
+AST* top(const std::vector<AST*>& rest) {
+    return AST_NODE(AST_TOPLEVEL_STMT_LIST, nodeList(rest));
 }
 
 // Corresponding helper for blocks
-AST* block(std::vector<AST*> rest) {
-    auto array = ast_new_array();
-
-    for (const auto node: rest) {
-        ast_push_node(array, node);
-    }
-
-    return AST_NODE(AST_BODY, array);
+AST* block(const std::vector<AST*>& rest) {
+    return AST_NODE(AST_BODY, nodeList(rest));
 }
 
 void expectTree(char* source, AST* expected) {
@@ -201,6 +200,23 @@ fn main() {
                          AST_NODE(AST_BINARY_EXPR, TOK_MULT,
                               AST_NODE(AST_LIT_INTEGER, 2),
                               AST_NODE(AST_LIT_INTEGER, 3))))
+           })
+       )
+    }));
+}
+
+TEST(ParserTests, ParameterLessFunctionCalls) {
+    expectTree(R"(
+fn main() {
+    myFunc();
+})", top({
+       AST_NODE(
+           AST_FN_DEFINITION,
+           astStr("main"),
+           block({
+               AST_NODE(AST_FUNCTION_CALL,
+                    AST_NODE(AST_VAR_EXPR, astStr("myFunc")),
+                    nodeList({}))
            })
        )
     }));

@@ -55,12 +55,25 @@ void ast_free_node(AST* node) {
             free(node);
             break;
 
+        case AST_FUNCTION_CALL:
+            ast_free_array(node->data.AST_FUNCTION_CALL.args);
+            ast_free_node(node->data.AST_FUNCTION_CALL.callNode);
+            free(node);
+            break;
+
+        case AST_VAR_EXPR:
+            free(node->data.AST_VAR_EXPR.name);
+            free(node);
+            break;
+
         // Simple cases where all we need to do is free the node itself:
         case AST_LIT_BOOL:
         case AST_LIT_FLOAT:
         case AST_LIT_INTEGER:
             free(node);
             break;
+
+
 
         // In case we forget to add anything to the switch, hopefully this will catch it:
         default: {
