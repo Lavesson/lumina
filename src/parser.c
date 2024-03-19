@@ -21,15 +21,10 @@ static AST* cmpExpr(ParserState* ps);
 static AST* termExpr(ParserState* ps);
 static AST* factorExpr(ParserState* ps);
 static AST* unaryExpr(ParserState* ps);
+static AST* callExpr(ParserState* ps);
+static AST* callList(ParserState* ps, AST* callNode);
 static AST* binaryOperatorExpr(
     ParserState* ps, const enum TokenType* allowedFollowOps, int opCount, AST* (*nextRule)(ParserState*));
-
-static AST* callExpr(ParserState* ps);
-
-static AST* callList(ParserState* ps, AST* callNode);
-
-// This is just me being lazy, so I don't have to prefix with p_ each time I create an AST node internally:
-static AST* new_ast(AST node) { return ast_new_node(node); }
 
 static Token lookAheadToken(ParserState* ps) {
     return lex_lookaheadToken(&ps->ls);
@@ -66,7 +61,7 @@ static void reportError(const char* msg) {
 
 // <top-level-stmt-list> ::= (<fn>)*
 static AST* topLevelStmtList(ParserState* ps) {
-    AST* programStmtList = new_ast((AST) {
+    AST* programStmtList = ast_new_node((AST) {
         .type = AST_TOPLEVEL_STMT_LIST,
         .data = {
             .AST_TOPLEVEL_STMT_LIST = {
@@ -103,7 +98,7 @@ static AST* funcDefinition(ParserState* ps) {
     paramList(ps);
     AST* blockNode = block(ps);
 
-    return new_ast((AST){
+    return ast_new_node((AST){
         .type = AST_FN_DEFINITION,
         .data = {
             .AST_FN_DEFINITION = { .name = lexemeName(&ps->ls, nameToken), .body = blockNode }
@@ -142,7 +137,7 @@ static AST* block(ParserState* ps) {
 
     expectNext(ps, TOK_RBRACKET);
 
-    return new_ast((AST){
+    return ast_new_node((AST){
         .type = AST_BODY,
         .data = {
             .AST_BODY = { .decls = declList }
@@ -187,7 +182,7 @@ static AST* varDecl(ParserState* ps) {
 
     expectNext(ps, TOK_SEMI);
 
-    return new_ast((AST) {
+    return ast_new_node((AST) {
         .type = AST_VAR_DECL,
         .data = {
             .AST_VAR_DECL = { .name = lexemeName(&ps->ls, varName), .initial = initial }
@@ -204,13 +199,13 @@ static AST* numericLiteral(ParserState* ps, Token t) {
 
     if (strchr(value, '.') != NULL) {
         // Parse as float
-        node = new_ast((AST) {
+        node = ast_new_node((AST) {
             .type = AST_LIT_FLOAT,
             .data = { .AST_LIT_FLOAT = { .value = strtof(value, NULL) } }
         });
     } else {
         // Parse as int
-        node = new_ast((AST) {
+        node = ast_new_node((AST) {
             .type = AST_LIT_INTEGER,
             .data = { .AST_LIT_INTEGER = { .value = (int)strtol(value, NULL, 10) } }
         });
@@ -269,7 +264,7 @@ static AST* unaryExpr(ParserState* ps) {
         case TOK_OP_NOT:
         case TOK_MINUS: {
             Token next = lex_nextToken(&ps->ls);
-            return new_ast((AST) {
+            return ast_new_node((AST) {
                 .type = AST_UNARY_EXPR,
                 .data = {
                     .AST_UNARY_EXPR = {.op = next.type, .expr = unaryExpr(ps)}
@@ -298,14 +293,29 @@ static AST* callExpr(ParserState* ps) {
     return expr;
 }
 
-// callList ::= "(" args? ")"
+// callList ::= "(" ( expr ( "," expr )* )? ")"
 static AST* callList(ParserState* ps, AST* callNode) {
     expectNext(ps, TOK_LPAREN);
 
     // TODO: Check for arguments here
     ASTArray* args = ast_new_array();
+    if (lookAheadType(ps) != TOK_RPAREN) {
+        // We've got one or more args to take care of:
+        for (;;) {
+            ast_push_node(args, expr(ps));
+            Token next = lex_nextToken(&ps->ls);
 
-    expectNext(ps, TOK_RPAREN);
+            if (next.type == TOK_RPAREN) {
+                break;
+            } else if (next.type == TOK_COMMA) {
+                continue;
+            }
+
+            reportUnexpectedToken(ps, next);
+        }
+    } else {
+        expectNext(ps, TOK_RPAREN);
+    }
 
     return ast_new_node((AST) {
         .type = AST_FUNCTION_CALL,
@@ -342,7 +352,7 @@ static AST* binaryOperatorExpr(ParserState* ps, const enum TokenType* allowedFol
         lex_nextToken(&ps->ls);
 
         AST* rh = nextRule(ps);
-        lh = new_ast((AST){
+        lh = ast_new_node((AST){
             .type = AST_BINARY_EXPR,
             .data = {
                 .AST_BINARY_EXPR = {
@@ -365,13 +375,13 @@ static AST* primaryExpr(ParserState* ps) {
     Token next = lex_nextToken(&ps->ls);
     switch (next.type) {
         case TOK_KW_FALSE:
-            return new_ast((AST) {
+            return ast_new_node((AST) {
                 .type = AST_LIT_BOOL,
                 .data = {.AST_LIT_BOOL = {.value = false}}
             });
 
         case TOK_KW_TRUE:
-            return new_ast((AST) {
+            return ast_new_node((AST) {
                 .type = AST_LIT_BOOL,
                 .data = {.AST_LIT_BOOL = {.value = true}}
             });
@@ -380,13 +390,13 @@ static AST* primaryExpr(ParserState* ps) {
             return numericLiteral(ps, next);
 
         case TOK_STRING:
-            return new_ast((AST){
+            return ast_new_node((AST){
                 .type = AST_LIT_STR,
                 .data = { .AST_LIT_STR = { .value = lexemeName(&ps->ls, next) } }
             });
 
         case TOK_IDENT:
-            return new_ast((AST){
+            return ast_new_node((AST){
                 .type = AST_VAR_EXPR,
                 .data = { .AST_VAR_EXPR = { .name = lexemeName(&ps->ls, next) } }
             });

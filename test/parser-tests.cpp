@@ -205,7 +205,7 @@ fn main() {
     }));
 }
 
-TEST(ParserTests, ParameterLessFunctionCalls) {
+TEST(ParserTests, FunctionCallsWithoutArgs) {
     expectTree(R"(
 fn main() {
     myFunc();
@@ -217,6 +217,30 @@ fn main() {
                AST_NODE(AST_FUNCTION_CALL,
                     AST_NODE(AST_VAR_EXPR, astStr("myFunc")),
                     nodeList({}))
+           })
+       )
+    }));
+}
+
+TEST(ParserTests, FunctionCallsWithArgs) {
+    expectTree(R"(
+fn main() {
+    myFunc(1, 2.0, "arg", x, y());
+})", top({
+       AST_NODE(
+           AST_FN_DEFINITION,
+           astStr("main"),
+           block({
+               AST_NODE(AST_FUNCTION_CALL,
+                    AST_NODE(AST_VAR_EXPR, astStr("myFunc")),
+                    nodeList({
+                        AST_NODE(AST_LIT_INTEGER, 1),
+                        AST_NODE(AST_LIT_FLOAT, 2.0f),
+                        AST_NODE(AST_LIT_STR, astStr("arg")),
+                        AST_NODE(AST_VAR_EXPR, astStr("x")),
+                        AST_NODE(AST_FUNCTION_CALL,
+                            AST_NODE(AST_VAR_EXPR, astStr("y")), nodeList({})),
+                    }))
            })
        )
     }));
