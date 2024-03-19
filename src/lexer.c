@@ -24,7 +24,7 @@ static Token error(LexerState* ls, int length);
 Token readToken(LexerState* ls);
 
 bool atEnd(LexerState* source) {
-    return source->curr + 1 >= source->length;
+    return source->curr >= source->length;
 }
 
 Token readToken(LexerState* ls) {
@@ -230,21 +230,11 @@ static void eatBlockComment(LexerState* ls) {
     eat(ls, 2);
 }
 
-void lex_loadSource(LexerState* ls, const char* path) {
-    FILE* f = fopen(path, "r");
-
-    if (!f) {
-        printf("Failed to load source (%s)", path);
-        exit(1);
-    }
-
-    fseek(f, 0L, SEEK_END);
-    ls->length = ftell(f);
-    rewind(f);
-
+void lex_initLexer(char* src, LexerState* ls) {
+    // Allocate enough space for the source string, including null termination:
+    ls->length = strlen(src);
     ls->source = malloc(ls->length + 1);
-    memset(ls->source, 0, ls->length + 1);
-    fread(ls->source, 1, ls->length, f);
+    strcpy(ls->source, src);
     ls->curr = 0;
     ls->line = 0;
 }

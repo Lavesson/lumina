@@ -388,8 +388,8 @@ ASTArray* new_ast_array() {
     return result;
 }
 
-void p_parse(const char* sourceFile, ParserState* ps) {
-    lex_loadSource(&ps->ls, sourceFile);
+void p_parse(char* src, ParserState* ps) {
+    lex_initLexer(src, &ps->ls);
 
 #if DEBUG_PRINT_TOKENS
     for (;;) {

@@ -1,13 +1,19 @@
 cmake_minimum_required(VERSION 3.26)
-project(lumina C)
+project(lumina)
 
 set(CMAKE_C_STANDARD 17)
 
-add_executable(lumina main.c
-        lexer.h
-        lexer.c
-        parser.h
-        parser.c
-        debug.h
-        debug.c
+add_library(lumina STATIC
+        src/lexer.h
+        src/lexer.c
+        src/parser.h
+        src/parser.c
+        src/debug.h
+        src/debug.c
+        src/io.h
+        src/io.c
 )
+
+add_executable(lumc src/main.c)
+target_link_libraries(lumc lumina)
+add_subdirectory(test)

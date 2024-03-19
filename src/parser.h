@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include "lexer.h"
+#include "io.h"
 
 typedef struct AST AST;
 
@@ -53,6 +54,6 @@ typedef struct {
 } ParserState;
 
 void p_initializeState(ParserState* state);
-void p_parse(const char* sourceFile, ParserState* ps);
+void p_parse(char* src, ParserState* ps);
 
 #endif //LUMINA_PARSER_H

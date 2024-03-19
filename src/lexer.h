@@ -2,6 +2,7 @@
 #define LUMINA_LEXER_H
 
 #include <string.h>
+#include "io.h"
 
 enum TokenType {
     TOK_ERROR,
@@ -70,7 +71,7 @@ typedef struct {
     Token lookahead;
 } LexerState;
 
-void lex_loadSource(LexerState* ls, const char* path);
+void lex_initLexer(char* src, LexerState* ls);
 Token lex_nextToken(LexerState* ls);
 Token lex_lookaheadToken(LexerState* ls);
 

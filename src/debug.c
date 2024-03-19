@@ -4,7 +4,7 @@
 
 static void printLexeme(const char* tokenName, LexerState* ls);
 
-char *operatorName(enum TokenType type);
+char* operatorName(enum TokenType type);
 
 void debug_printToken(LexerState* ls) {
     switch (ls->current.type) {
