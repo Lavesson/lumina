@@ -193,6 +193,22 @@ static void printAst(AST* ast) {
             printAst(ast->data.AST_UNARY_EXPR.expr);
             printf(")");
             break;
+        case AST_FUNCTION_CALL:
+            printf("(call ");
+            printAst(ast->data.AST_FUNCTION_CALL.callNode);
+            printf("(");
+
+            for (int i = 0; i < ast->data.AST_FUNCTION_CALL.args->count; ++i) {
+                printAst(ast->data.AST_FUNCTION_CALL.args->nodes[i]);
+            }
+
+            printf("))");
+            break;
+        case AST_VAR_EXPR:
+            printf("%s", ast->data.AST_VAR_EXPR.name);
+            break;
+        default:
+            printf("[UNKNOWN AST NODE]");
     }
 }
 
