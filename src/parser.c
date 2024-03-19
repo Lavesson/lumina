@@ -369,12 +369,13 @@ void p_parse(char* src, ParserState* ps, ParserMode mode) {
             }
             break;
 
-        // Current default mode is simply to dump the AST since
-        // we don't have a compiler yet :)
-        case PARSER_MODE_DEFAULT:
         case PARSER_MODE_DUMP_AST:
             ps->ast = topLevelStmtList(ps);
             debug_printAst(ps->ast);
+            break;
+
+        case PARSER_MODE_DEFAULT:
+            ps->ast = topLevelStmtList(ps);
             break;
     }
 }
