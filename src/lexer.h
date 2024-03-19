@@ -19,6 +19,7 @@ enum TokenType {
     TOK_KW_STRING,
     TOK_KW_STRUCT,
     TOK_KW_VOID,
+    TOK_KW_BOOL,
     TOK_LPAREN,
     TOK_RPAREN,
     TOK_LBRACKET,

@@ -245,6 +245,8 @@ static Token single(LexerState* ls, enum TokenType type) {
 
 static Token identifierOrKeyword(LexerState* ls) {
     switch (ls->source[ls->curr]) {
+        case 'b': return identifyToken(ls, "bool", TOK_KW_BOOL);
+
         case 'f': {
             switch (ls->source[ls->curr + 1]) {
                 case 'a': return identifyToken(ls, "false", TOK_KW_FALSE);
