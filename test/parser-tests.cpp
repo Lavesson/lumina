@@ -1,5 +1,185 @@
 #include <gtest/gtest.h>
 
 extern "C" {
-#include <parser.h>
+#include "ast.h"
+#include "parser.h"
+#include "debug.h"
+}
+
+// Since strings are allocated dynamically in the AST and
+// cleaned up on exit, we need to do the same here, to avoid
+// trying to delete stack-allocated resources:
+char* astStr(char* str) {
+    const auto size = sizeof(char)*strlen(str) + 1;
+    char* mem = (char*)malloc(size);
+    memset(mem, 0, size);
+    strcpy(mem, str);
+    return mem;
+}
+
+void compareNodes(AST* actual, AST* expected) {
+    if (actual == nullptr && expected == nullptr) {
+        return;
+    }
+
+    if (actual->type != expected->type) {
+        FAIL() << "AST node types differ";
+    }
+
+    switch (actual->type) {
+        case AST_TOPLEVEL_STMT_LIST: {
+            auto a = actual->data.AST_TOPLEVEL_STMT_LIST.statements;
+            auto e = expected->data.AST_TOPLEVEL_STMT_LIST.statements;
+
+            EXPECT_EQ(a->count, e->count) << "AST_TOPLEVEL_STMT_LIST: Statement lists differ in count";
+
+            for (int i = 0; i < a->count; ++i) {
+                compareNodes(a->nodes[i], e->nodes[i]);
+            }
+
+            break;
+        }
+        case AST_FN_DEFINITION: {
+            auto a = actual->data.AST_FN_DEFINITION;
+            auto e = expected->data.AST_FN_DEFINITION;
+            EXPECT_STREQ(a.name, e.name) << "AST_FN_DEFINITION: Names differ";
+            compareNodes(a.body, e.body);
+            break;
+        }
+        case AST_BODY: {
+            auto a = actual->data.AST_BODY.decls;
+            auto e = expected->data.AST_BODY.decls;
+
+            EXPECT_EQ(a->count, e->count) << "AST_BODY: Declaration lists differ in count";
+
+            for (int i = 0; i < a->count; ++i) {
+                compareNodes(a->nodes[i], e->nodes[i]);
+            }
+
+            break;
+        }
+        case AST_VAR_DECL: {
+            auto a = actual->data.AST_VAR_DECL;
+            auto e = expected->data.AST_VAR_DECL;
+            ASSERT_STREQ(a.name, e.name) << "AST_VAR_DECL: Names differ";
+            compareNodes(a.initial, e.initial);
+            break;
+        }
+        case AST_LIT_FLOAT: {
+            auto a = actual->data.AST_LIT_FLOAT;
+            auto e = expected->data.AST_LIT_FLOAT;
+            ASSERT_EQ(a.value, e.value) << "AST_LIT_FLOAT: Values differ";
+            break;
+        }
+        case AST_LIT_INTEGER: {
+            auto a = actual->data.AST_LIT_INTEGER;
+            auto e = expected->data.AST_LIT_INTEGER;
+            ASSERT_EQ(a.value, e.value) << "AST_LIT_INTEGER: Values differ";
+            break;
+        }
+        case AST_LIT_STR: {
+            auto a = actual->data.AST_LIT_STR;
+            auto e = expected->data.AST_LIT_STR;
+            ASSERT_STREQ(a.value, e.value) << "AST_LIT_STR: Values differ";
+            break;
+        }
+        case AST_LIT_BOOL: {
+            auto a = actual->data.AST_LIT_BOOL;
+            auto e = expected->data.AST_LIT_BOOL;
+            ASSERT_TRUE(a.value == e.value) << "AST_LIT_BOOL: Values differ";
+            break;
+        }
+        case AST_BINARY_EXPR: {
+            auto a = actual->data.AST_BINARY_EXPR;
+            auto e = expected->data.AST_BINARY_EXPR;
+            ASSERT_EQ(a.op, e.op) << "AST_BINARY_EXPR: Operator differs";
+            compareNodes(a.lh, e.lh);
+            compareNodes(a.rh, e.rh);
+            break;
+        }
+        case AST_UNARY_EXPR: {
+            auto a = actual->data.AST_UNARY_EXPR;
+            auto e = expected->data.AST_UNARY_EXPR;
+            ASSERT_EQ(a.op, e.op) << "AST_UNARY_EXPR: Operator differs";
+            compareNodes(a.expr, e.expr);
+            break;
+        }
+    }
+}
+
+// Helper to wrap a list of AST nodes in a top level statement list,
+// in order to make hand-rolled ASTs in the tests a bit easier to read
+AST* top(std::vector<AST*> rest) {
+    auto array = ast_new_array();
+
+    for (const auto node: rest) {
+        ast_push_node(array, node);
+    }
+
+    return AST_NODE(AST_TOPLEVEL_STMT_LIST, array);
+}
+
+// Corresponding helper for blocks
+AST* block(std::vector<AST*> rest) {
+    auto array = ast_new_array();
+
+    for (const auto node: rest) {
+        ast_push_node(array, node);
+    }
+
+    return AST_NODE(AST_BODY, array);
+}
+
+void expectTree(char* source, AST* expected) {
+    // Parse the source code:
+    ParserState ps;
+    p_parse(source, &ps, PARSER_MODE_DEFAULT);
+
+    // Compare the two trees
+    compareNodes(ps.ast, expected);
+
+    // Parser cleanup:
+    p_clearParserState(&ps);
+
+    // Free the expected tree
+    ast_free_node(expected);
+}
+
+TEST(ParserTests, FunctionDefinitions) {
+    expectTree("fn main() {}", top({
+       AST_NODE(
+           AST_FN_DEFINITION,
+           astStr("main"),
+           block({})
+       )
+    }));
+}
+
+TEST(ParserTests, FunctionWithSimpleDeclarationInBody) {
+    expectTree(R"(fn main() {
+    let x;
+})", top({
+       AST_NODE(
+           AST_FN_DEFINITION,
+           astStr("main"),
+           block({
+               AST_NODE(AST_VAR_DECL, astStr("x"), NULL)
+           })
+       )
+    }));
+}
+
+TEST(ParserTests, FunctionWithDeclarationAndInitializerInBody) {
+    expectTree(R"(fn main() {
+    let x = 2;
+})", top({
+       AST_NODE(
+           AST_FN_DEFINITION,
+           astStr("main"),
+           block({
+               AST_NODE(AST_VAR_DECL, astStr("x"),
+                    AST_NODE(AST_LIT_INTEGER, 2))
+           })
+       )
+    }));
 }

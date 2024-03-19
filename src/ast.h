@@ -10,19 +10,22 @@ typedef struct {
     int capacity;
 } ASTArray;
 
+typedef enum {
+    AST_TOPLEVEL_STMT_LIST,
+    AST_FN_DEFINITION,
+    AST_BODY,
+    AST_VAR_DECL,
+    AST_LIT_FLOAT,
+    AST_LIT_INTEGER,
+    AST_LIT_STR,
+    AST_LIT_BOOL,
+    AST_BINARY_EXPR,
+    AST_UNARY_EXPR,
+} AstType;
+
+
 struct AST {
-    enum {
-        AST_TOPLEVEL_STMT_LIST,
-        AST_FN_DEFINITION,
-        AST_BODY,
-        AST_VAR_DECL,
-        AST_LIT_FLOAT,
-        AST_LIT_INTEGER,
-        AST_LIT_STR,
-        AST_LIT_BOOL,
-        AST_BINARY_EXPR,
-        AST_UNARY_EXPR,
-    } type;
+    AstType type;
 
     union {
         struct { char* name; AST* body; } AST_FN_DEFINITION;
@@ -76,5 +79,10 @@ void ast_free_array(ASTArray* array);
  * @param node The new node to push to the end of the array
  */
 void ast_push_node(ASTArray* array, AST* node);
+
+#define AST_NODE(t, ...) \
+    ast_new_node((AST) { \
+        .type = t, \
+        .data = { .t = { __VA_ARGS__ } } })
 
 #endif //LUMINA_AST_H
