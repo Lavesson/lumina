@@ -12,6 +12,8 @@ add_library(lumina STATIC
         src/debug.c
         src/io.h
         src/io.c
+        src/ast.h
+        src/ast.c
 )
 
 add_executable(lumc src/main.c)

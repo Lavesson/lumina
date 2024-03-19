@@ -5,5 +5,6 @@ include_directories(
         ${CMAKE_SOURCE_DIR}/src)
 
 add_executable(tests main.cpp
-        lexer-tests.cpp)
+        lexer-tests.cpp
+        parser-tests.cpp)
 target_link_libraries(tests gtest gtest_main lumina)

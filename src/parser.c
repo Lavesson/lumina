@@ -8,7 +8,6 @@
 static void paramList(ParserState* ps);
 static void reportError(const char* msg);
 static char* lexemeName(LexerState* ls, Token token);
-static ASTArray* new_ast_array();
 static void push_ast_node(ASTArray* array, AST* node);
 
 static AST* funcDefinition(ParserState* ps);
@@ -27,11 +26,8 @@ static AST* unaryExpr(ParserState* ps);
 static AST* binaryOperatorExpr(
     ParserState* ps, const enum TokenType* allowedFollowOps, int opCount, AST* (*nextRule)(ParserState*));
 
-AST* new_ast(AST node) {
-    AST* astPtr = malloc(sizeof(AST));
-    if (astPtr) { *astPtr = node; }
-    return astPtr;
-}
+// This is just me being lazy, so I don't have to prefix with p_ each time I create an AST node internally:
+static AST* new_ast(AST node) { return p_new_ast(node); }
 
 static Token lookAheadToken(ParserState* ps) {
     return lex_lookaheadToken(&ps->ls);
@@ -378,14 +374,6 @@ static AST* primaryExpr(ParserState* ps) {
 
     // This should never ever be possible. I just want the compiler to shut up.
     exit(1);
-}
-
-ASTArray* new_ast_array() {
-    ASTArray* result = malloc(sizeof(ASTArray));
-    result->capacity = 0;
-    result->count = 0;
-    result->nodes = NULL;
-    return result;
 }
 
 void p_parse(char* src, ParserState* ps) {
