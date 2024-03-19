@@ -9,6 +9,10 @@ AST* ast_new_node(AST node) {
 }
 
 void ast_free_node(AST* node) {
+    if (node == NULL) {
+        return;
+    }
+
     switch (node->type) {
         case AST_TOPLEVEL_STMT_LIST:
             for (int i = 0; i < node->data.AST_TOPLEVEL_STMT_LIST.statements->count; ++i) {

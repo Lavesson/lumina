@@ -2,8 +2,7 @@
 #include <stdlib.h>
 #include <assert.h>
 #include "parser.h"
-
-#define DEBUG_PRINT_TOKENS 0
+#include "debug.h"
 
 static void paramList(ParserState* ps);
 static void reportError(const char* msg);
@@ -355,21 +354,29 @@ static AST* primaryExpr(ParserState* ps) {
     exit(1);
 }
 
-void p_parse(char* src, ParserState* ps) {
+void p_parse(char* src, ParserState* ps, ParserMode mode) {
     lex_initLexer(src, &ps->ls);
 
-#if DEBUG_PRINT_TOKENS
-    for (;;) {
-        Token t = lex_nextToken(&ps->ls);
-        debug_printToken(&ps->ls);
+    switch (mode) {
+        case PARSER_MODE_DUMP_TOKENS:
+            for (;;) {
+                Token t = lex_nextToken(&ps->ls);
+                debug_printToken(&ps->ls);
 
-        if (t.type == TOK_END) {
+                if (t.type == TOK_END) {
+                    break;
+                }
+            }
             break;
-        }
+
+        // Current default mode is simply to dump the AST since
+        // we don't have a compiler yet :)
+        case PARSER_MODE_DEFAULT:
+        case PARSER_MODE_DUMP_AST:
+            ps->ast = topLevelStmtList(ps);
+            debug_printAst(ps->ast);
+            break;
     }
-#else
-    ps->ast = topLevelStmtList(ps);
-#endif
 }
 
 void p_initParser(ParserState* state) {

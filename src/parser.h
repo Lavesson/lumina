@@ -12,6 +12,12 @@ enum ParseResult {
     ERROR
 };
 
+typedef enum {
+    PARSER_MODE_DEFAULT,
+    PARSER_MODE_DUMP_TOKENS,
+    PARSER_MODE_DUMP_AST,
+} ParserMode;
+
 typedef struct {
     enum ParseResult result;
     AST* ast;
@@ -20,6 +26,6 @@ typedef struct {
 
 void p_initParser(ParserState* state);
 void p_clearParserState(ParserState* state);
-void p_parse(char* src, ParserState* ps);
+void p_parse(char* src, ParserState* ps, ParserMode mode);
 
 #endif //LUMINA_PARSER_H

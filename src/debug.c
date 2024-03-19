@@ -131,6 +131,12 @@ void debug_printToken(LexerState* ls) {
         case TOK_OP_GE:
             printLexeme("TOK_OP_GE", ls);
             break;
+        case TOK_KW_BOOL:
+            printLexeme("TOK_KW_BOOL", ls);
+            break;
+        case TOK_OP_NOT:
+            printLexeme("TOK_OP_NOT", ls);
+            break;
         default:
             printf("[UNKNOWN TOKEN]\n");
     }

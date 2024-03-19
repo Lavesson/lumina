@@ -16,4 +16,10 @@ typedef struct {
  */
 bool io_loadSource(SourceDefinition* src, char* path);
 
+/**
+ * Clear a loaded source file. Basically, free the string containing the source text
+ * @param src The source file to clear
+ */
+void io_clearSource(SourceDefinition* src);
+
 #endif //LUMINA_IO_H

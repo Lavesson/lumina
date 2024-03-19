@@ -23,3 +23,7 @@ bool io_loadSource(SourceDefinition* src, char* path) {
 
     return true;
 }
+
+void io_clearSource(SourceDefinition* src) {
+    free(src->text);
+}
