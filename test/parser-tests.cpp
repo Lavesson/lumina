@@ -149,6 +149,7 @@ TEST(ParserTests, FunctionDefinitions) {
        AST_NODE(
            AST_FN_DEFINITION,
            astStr("main"),
+           nodeList({}),
            block({})
        )
     }));
@@ -162,6 +163,7 @@ fn main() {
        AST_NODE(
            AST_FN_DEFINITION,
            astStr("main"),
+           nodeList({}),
            block({
                AST_NODE(AST_VAR_DECL, astStr("x"), nullptr)
            })
@@ -177,6 +179,7 @@ fn main() {
        AST_NODE(
            AST_FN_DEFINITION,
            astStr("main"),
+           nodeList({}),
            block({
                AST_NODE(AST_VAR_DECL, astStr("x"),
                     AST_NODE(AST_LIT_INTEGER, 2))
@@ -193,6 +196,7 @@ fn main() {
        AST_NODE(
            AST_FN_DEFINITION,
            astStr("main"),
+           nodeList({}),
            block({
                AST_NODE(AST_VAR_DECL, astStr("x"),
                     AST_NODE(AST_BINARY_EXPR, TOK_PLUS,
@@ -213,6 +217,7 @@ fn main() {
        AST_NODE(
            AST_FN_DEFINITION,
            astStr("main"),
+           nodeList({}),
            block({
                AST_NODE(AST_FUNCTION_CALL,
                     AST_NODE(AST_VAR_EXPR, astStr("myFunc")),
@@ -230,6 +235,7 @@ fn main() {
        AST_NODE(
            AST_FN_DEFINITION,
            astStr("main"),
+           nodeList({}),
            block({
                AST_NODE(AST_FUNCTION_CALL,
                     AST_NODE(AST_VAR_EXPR, astStr("myFunc")),
@@ -242,6 +248,17 @@ fn main() {
                             AST_NODE(AST_VAR_EXPR, astStr("y")), nodeList({})),
                     }))
            })
+       )
+    }));
+}
+
+TEST(ParserTests, FunctionDefinitionsWithParams) {
+    expectTree(R"(fn myFunc(x: string, y: int) {})", top({
+       AST_NODE(
+           AST_FN_DEFINITION,
+           astStr("myFunc"),
+           nodeList({}), // TODO: Add type information to var declaration
+           block({})
        )
     }));
 }
