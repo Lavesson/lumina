@@ -9,13 +9,15 @@ extern "C" {
 // Since strings are allocated dynamically in the AST and
 // cleaned up on exit, we need to do the same here, to avoid
 // trying to delete stack-allocated resources:
-char* astStr(char* str) {
+char* astStr(const char* str) {
     const auto size = sizeof(char)*strlen(str) + 1;
     char* mem = (char*)malloc(size);
     memset(mem, 0, size);
     strcpy(mem, str);
     return mem;
 }
+
+void compareArrays(ASTArray* actual, ASTArray* expected, const char* tag);
 
 void compareNodes(AST* actual, AST* expected) {
     if (actual == nullptr && expected == nullptr) {
@@ -30,13 +32,7 @@ void compareNodes(AST* actual, AST* expected) {
         case AST_TOPLEVEL_STMT_LIST: {
             auto a = actual->data.AST_TOPLEVEL_STMT_LIST.statements;
             auto e = expected->data.AST_TOPLEVEL_STMT_LIST.statements;
-
-            EXPECT_EQ(a->count, e->count) << "AST_TOPLEVEL_STMT_LIST: Statement lists differ in count";
-
-            for (int i = 0; i < a->count; ++i) {
-                compareNodes(a->nodes[i], e->nodes[i]);
-            }
-
+            compareArrays(a, e, "AST_TOPLEVEL_STMT_LIST");
             break;
         }
         case AST_FN_DEFINITION: {
@@ -49,13 +45,7 @@ void compareNodes(AST* actual, AST* expected) {
         case AST_BODY: {
             auto a = actual->data.AST_BODY.decls;
             auto e = expected->data.AST_BODY.decls;
-
-            EXPECT_EQ(a->count, e->count) << "AST_BODY: Declaration lists differ in count";
-
-            for (int i = 0; i < a->count; ++i) {
-                compareNodes(a->nodes[i], e->nodes[i]);
-            }
-
+            compareArrays(a ,e, "AST_BODY");
             break;
         }
         case AST_VAR_DECL: {
@@ -104,6 +94,29 @@ void compareNodes(AST* actual, AST* expected) {
             compareNodes(a.expr, e.expr);
             break;
         }
+        case AST_FUNCTION_CALL: {
+            auto a = actual->data.AST_FUNCTION_CALL;
+            auto e = expected->data.AST_FUNCTION_CALL;
+            compareNodes(a.callNode, e.callNode);
+            compareArrays(a.args, e.args, "AST_FUNCTION_CALL");
+            break;
+        }
+        case AST_VAR_EXPR: {
+            auto a = actual->data.AST_VAR_EXPR;
+            auto e = expected->data.AST_VAR_EXPR;
+            ASSERT_STREQ(a.name, e.name);
+            break;
+        }
+        default:
+            FAIL() << "Missing type in compareNodes";
+    }
+}
+
+void compareArrays(ASTArray* actual, ASTArray* expected, const char* tag) {
+    EXPECT_EQ(actual->count, expected->count) << tag << ": " << "Arrays differ in length";
+
+    for (int i = 0; i < actual->count; ++i) {
+        compareNodes(actual->nodes[i], expected->nodes[i]);
     }
 }
 
@@ -129,7 +142,7 @@ AST* block(const std::vector<AST*>& rest) {
     return AST_NODE(AST_BODY, nodeList(rest));
 }
 
-void expectTree(char* source, AST* expected) {
+void expectTree(const char* source, AST* expected) {
     // Parse the source code:
     ParserState ps;
     p_parse(source, &ps, PARSER_MODE_DEFAULT);
@@ -251,6 +264,7 @@ fn main() {
        )
     }));
 }
+
 
 TEST(ParserTests, FunctionDefinitionsWithParams) {
     expectTree(R"(fn myFunc(x: string, y: int) {})", top({

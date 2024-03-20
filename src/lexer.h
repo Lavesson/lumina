@@ -77,7 +77,7 @@ typedef struct {
  * @param src The source code to scan
  * @param ls The lexer state to initialize
  */
-void lex_initLexer(char* src, LexerState* ls);
+void lex_initLexer(const char* src, LexerState* ls);
 
 /**
  * Read and consume the next token

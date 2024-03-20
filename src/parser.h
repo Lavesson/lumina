@@ -26,6 +26,6 @@ typedef struct {
 
 void p_initParser(ParserState* state);
 void p_clearParserState(ParserState* state);
-void p_parse(char* src, ParserState* ps, ParserMode mode);
+void p_parse(const char* src, ParserState* ps, ParserMode mode);
 
 #endif //LUMINA_PARSER_H

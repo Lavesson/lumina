@@ -230,7 +230,7 @@ static void eatBlockComment(LexerState* ls) {
     eat(ls, 2);
 }
 
-void lex_initLexer(char* src, LexerState* ls) {
+void lex_initLexer(const char* src, LexerState* ls) {
     // Allocate enough space for the source string, including null termination:
     ls->length = strlen(src);
     ls->source = malloc(ls->length + 1);

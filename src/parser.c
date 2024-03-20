@@ -409,7 +409,7 @@ static AST* primaryExpr(ParserState* ps) {
     exit(1);
 }
 
-void p_parse(char* src, ParserState* ps, ParserMode mode) {
+void p_parse(const char* src, ParserState* ps, ParserMode mode) {
     lex_initLexer(src, &ps->ls);
 
     switch (mode) {
