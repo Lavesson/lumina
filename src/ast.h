@@ -25,7 +25,7 @@ typedef enum {
     AST_UNARY_EXPR,
     AST_FUNCTION_CALL,
     AST_VAR_EXPR,
-    AST_TYPE_DECL
+    AST_TYPE_SPEC
 } AstType;
 
 
@@ -36,8 +36,8 @@ struct AST {
         struct { char* name; ASTArray* params; AST* body; } AST_FN_DEFINITION;
         struct { ASTArray* statements; } AST_TOPLEVEL_STMT_LIST;
         struct { ASTArray* decls; } AST_BODY;
-        struct { char* name; AST* initial; AST* typeDecl; } AST_VAR_DECL;
-        struct { char* name; AST* initial; AST* typeDecl; } AST_PARAM_DECL;
+        struct { char* name; AST* initial; AST* typeSpec; } AST_VAR_DECL;
+        struct { char* name; AST* initial; AST* typeSpec; } AST_PARAM_DECL;
         struct { int value; } AST_LIT_INTEGER;
         struct { float value; } AST_LIT_FLOAT;
         struct { char* value; } AST_LIT_STR;
@@ -46,7 +46,7 @@ struct AST {
         struct { enum TokenType op; AST* expr; } AST_UNARY_EXPR;
         struct { AST* callNode; ASTArray* args; } AST_FUNCTION_CALL;
         struct { char* name; } AST_VAR_EXPR;
-        struct { enum TypeInfo typeInfo; } AST_TYPE_DECL;
+        struct { enum TypeInfo typeInfo; } AST_TYPE_SPEC;
     } data;
 };
 

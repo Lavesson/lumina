@@ -23,7 +23,7 @@ static AST* unaryExpr(ParserState* ps);
 static AST* callExpr(ParserState* ps);
 static AST* callList(ParserState* ps, AST* callNode);
 static AST* paramDecl(ParserState *ps);
-static AST* typeDecl(ParserState *ps);
+static AST* typeSpec(ParserState *ps);
 static AST* binaryOperatorExpr(
     ParserState* ps, const enum TokenType* allowedFollowOps, int opCount, AST* (*nextRule)(ParserState*));
 
@@ -131,14 +131,14 @@ static AST* funcDefinition(ParserState* ps) {
 
 static AST* paramDecl(ParserState *ps) {
     Token identifier = expectNext(ps, TOK_IDENT);
-    AST* typeInfo = typeDecl(ps);
+    AST* typeInfo = typeSpec(ps);
 
     return ast_new_node((AST) {
         .type = AST_PARAM_DECL,
         .data = { .AST_PARAM_DECL = {
                 .name = lexemeName(&ps->ls, identifier),
                 .initial = NULL,
-                .typeDecl = typeInfo
+                .typeSpec = typeInfo
             }
         }
     });
@@ -147,8 +147,8 @@ static AST* paramDecl(ParserState *ps) {
     // be a keyword as well as a user-defined type (x: float vs x: MyType)?
 }
 
-// <typeDecl> ::= ":" | "float" | "int" | "bool" | "string" | <ident>
-static AST* typeDecl(ParserState* ps) {
+// <typeSpec> ::= ":" | "float" | "int" | "bool" | "string" | <ident>
+static AST* typeSpec(ParserState* ps) {
     expectNext(ps, TOK_COLON);
     Token t = lex_nextToken(&ps->ls);
     enum TypeInfo typeInfo;
@@ -172,8 +172,8 @@ static AST* typeDecl(ParserState* ps) {
     }
 
     return ast_new_node((AST) {
-        .type = AST_TYPE_DECL,
-        .data = { .AST_TYPE_DECL = { .typeInfo = typeInfo } }
+        .type = AST_TYPE_SPEC,
+        .data = { .AST_TYPE_SPEC = { .typeInfo = typeInfo } }
     });
 }
 
@@ -252,9 +252,9 @@ static AST* varDecl(ParserState* ps) {
             .AST_VAR_DECL = {
                 .name = lexemeName(&ps->ls, varName),
                 .initial = initial,
-                .typeDecl = ast_new_node((AST) { // TODO: This should move to a separate rule and support more types
-                    .type = AST_TYPE_DECL,
-                    .data = { .AST_TYPE_DECL = { .typeInfo = TYPE_UNDEDUCED } }
+                .typeSpec = ast_new_node((AST) { // TODO: This should move to a separate rule and support more types
+                    .type = AST_TYPE_SPEC,
+                    .data = { .AST_TYPE_SPEC = { .typeInfo = TYPE_UNDEDUCED } }
                 })
             }
         }
