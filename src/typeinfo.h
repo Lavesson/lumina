@@ -1,0 +1,12 @@
+#ifndef LUMINA_TYPEINFO_H
+#define LUMINA_TYPEINFO_H
+
+enum TypeInfo {
+    TYPE_UNDEDUCED,
+    TYPE_INT,
+    TYPE_FLOAT,
+    TYPE_STRING,
+    TYPE_BOOL,
+};
+
+#endif //LUMINA_TYPEINFO_H

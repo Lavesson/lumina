@@ -1,6 +1,7 @@
 #ifndef LUMINA_AST_H
 #define LUMINA_AST_H
 #include "lexer.h"
+#include "typeinfo.h"
 
 typedef struct AST AST;
 
@@ -15,6 +16,7 @@ typedef enum {
     AST_FN_DEFINITION,
     AST_BODY,
     AST_VAR_DECL,
+    AST_PARAM_DECL,
     AST_LIT_FLOAT,
     AST_LIT_INTEGER,
     AST_LIT_STR,
@@ -23,6 +25,7 @@ typedef enum {
     AST_UNARY_EXPR,
     AST_FUNCTION_CALL,
     AST_VAR_EXPR,
+    AST_TYPE_DECL
 } AstType;
 
 
@@ -33,7 +36,8 @@ struct AST {
         struct { char* name; ASTArray* params; AST* body; } AST_FN_DEFINITION;
         struct { ASTArray* statements; } AST_TOPLEVEL_STMT_LIST;
         struct { ASTArray* decls; } AST_BODY;
-        struct { char* name; AST* initial; } AST_VAR_DECL;
+        struct { char* name; AST* initial; AST* typeDecl; } AST_VAR_DECL;
+        struct { char* name; AST* initial; AST* typeDecl; } AST_PARAM_DECL;
         struct { int value; } AST_LIT_INTEGER;
         struct { float value; } AST_LIT_FLOAT;
         struct { char* value; } AST_LIT_STR;
@@ -42,6 +46,7 @@ struct AST {
         struct { enum TokenType op; AST* expr; } AST_UNARY_EXPR;
         struct { AST* callNode; ASTArray* args; } AST_FUNCTION_CALL;
         struct { char* name; } AST_VAR_EXPR;
+        struct { enum TypeInfo typeInfo; } AST_TYPE_DECL;
     } data;
 };
 

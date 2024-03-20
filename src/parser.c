@@ -4,7 +4,6 @@
 #include "parser.h"
 #include "debug.h"
 
-static void paramList(ParserState* ps);
 static void reportError(const char* msg);
 static char* lexemeName(LexerState* ls, Token token);
 
@@ -23,6 +22,8 @@ static AST* factorExpr(ParserState* ps);
 static AST* unaryExpr(ParserState* ps);
 static AST* callExpr(ParserState* ps);
 static AST* callList(ParserState* ps, AST* callNode);
+static AST* paramDecl(ParserState *ps);
+static AST* typeDecl(ParserState *ps);
 static AST* binaryOperatorExpr(
     ParserState* ps, const enum TokenType* allowedFollowOps, int opCount, AST* (*nextRule)(ParserState*));
 
@@ -92,10 +93,32 @@ static AST* topLevelStmtList(ParserState* ps) {
     return programStmtList;
 }
 
-// <fn> ::= "fn" "ident" <param-list> <block>
+// <fn> ::= "fn" "ident" "(" params? ")" <block>
 static AST* funcDefinition(ParserState* ps) {
     Token nameToken = expectNext(ps, TOK_IDENT);
-    paramList(ps);
+
+    expectNext(ps, TOK_LPAREN);
+
+    ASTArray* params = ast_new_array();
+    if (lookAheadType(ps) != TOK_RPAREN) {
+        // We've got one or more params to take care of:
+        for (;;) {
+            ast_push_node(params, paramDecl(ps));
+            Token next = lex_nextToken(&ps->ls);
+
+            if (next.type == TOK_RPAREN) {
+                break;
+            } else if (next.type == TOK_COMMA) {
+                continue;
+            }
+
+            reportUnexpectedToken(ps, next);
+        }
+
+    } else {
+        expectNext(ps, TOK_RPAREN);
+    }
+
     AST* blockNode = block(ps);
 
     return ast_new_node((AST){
@@ -103,6 +126,54 @@ static AST* funcDefinition(ParserState* ps) {
         .data = {
             .AST_FN_DEFINITION = { .name = lexemeName(&ps->ls, nameToken), .body = blockNode }
         }
+    });
+}
+
+static AST* paramDecl(ParserState *ps) {
+    Token identifier = expectNext(ps, TOK_IDENT);
+    AST* typeInfo = typeDecl(ps);
+
+    return ast_new_node((AST) {
+        .type = AST_PARAM_DECL,
+        .data = { .AST_PARAM_DECL = {
+                .name = lexemeName(&ps->ls, identifier),
+                .initial = NULL,
+                .typeDecl = typeInfo
+            }
+        }
+    });
+
+    // TODO: Parse the actual type - does this need a new type specifier node, maybe, since it can
+    // be a keyword as well as a user-defined type (x: float vs x: MyType)?
+}
+
+// <typeDecl> ::= ":" | "float" | "int" | "bool" | "string" | <ident>
+static AST* typeDecl(ParserState* ps) {
+    expectNext(ps, TOK_COLON);
+    Token t = lex_nextToken(&ps->ls);
+    enum TypeInfo typeInfo;
+
+    switch (t.type) {
+        case TOK_KW_FLOAT:
+            typeInfo = TYPE_FLOAT;
+            break;
+        case TOK_KW_INT:
+            typeInfo = TYPE_INT;
+            break;
+        case TOK_KW_BOOL:
+            typeInfo = TYPE_BOOL;
+            break;
+        case TOK_KW_STRING:
+            typeInfo = TYPE_STRING;
+            break;
+        case TOK_IDENT:
+            reportError("We are currently not supporting user-defined types :(");
+            break;
+    }
+
+    return ast_new_node((AST) {
+        .type = AST_TYPE_DECL,
+        .data = { .AST_TYPE_DECL = { .typeInfo = typeInfo } }
     });
 }
 
@@ -116,13 +187,6 @@ static char* lexemeName(LexerState* ls, Token token) {
     // Copy the content from the source code to the allocated string
     strncpy(lex, ls->source + lexContent->start, lexContent->length);
     return lex;
-}
-
-// <param-list> ::= "(" ")"
-static void paramList(ParserState* ps) {
-    expectNext(ps, TOK_LPAREN);
-    // TODO: The rest of the param list
-    expectNext(ps, TOK_RPAREN);
 }
 
 // <block> ::= "{" <decl>* "}"
@@ -185,7 +249,14 @@ static AST* varDecl(ParserState* ps) {
     return ast_new_node((AST) {
         .type = AST_VAR_DECL,
         .data = {
-            .AST_VAR_DECL = { .name = lexemeName(&ps->ls, varName), .initial = initial }
+            .AST_VAR_DECL = {
+                .name = lexemeName(&ps->ls, varName),
+                .initial = initial,
+                .typeDecl = ast_new_node((AST) { // TODO: This should move to a separate rule and support more types
+                    .type = AST_TYPE_DECL,
+                    .data = { .AST_TYPE_DECL = { .typeInfo = TYPE_UNDEDUCED } }
+                })
+            }
         }
     });
 }
@@ -297,7 +368,6 @@ static AST* callExpr(ParserState* ps) {
 static AST* callList(ParserState* ps, AST* callNode) {
     expectNext(ps, TOK_LPAREN);
 
-    // TODO: Check for arguments here
     ASTArray* args = ast_new_array();
     if (lookAheadType(ps) != TOK_RPAREN) {
         // We've got one or more args to take care of:

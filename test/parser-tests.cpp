@@ -52,7 +52,14 @@ void compareNodes(AST* actual, AST* expected) {
             auto a = actual->data.AST_VAR_DECL;
             auto e = expected->data.AST_VAR_DECL;
             ASSERT_STREQ(a.name, e.name) << "AST_VAR_DECL: Names differ";
+            compareNodes(a.typeDecl, e.typeDecl);
             compareNodes(a.initial, e.initial);
+            break;
+        }
+        case AST_TYPE_DECL: {
+            auto a = actual->data.AST_TYPE_DECL;
+            auto e = expected->data.AST_TYPE_DECL;
+            ASSERT_EQ(a.typeInfo, e.typeInfo) << "AST_VAR_DECL: Names differ";
             break;
         }
         case AST_LIT_FLOAT: {
@@ -178,7 +185,7 @@ fn main() {
            astStr("main"),
            nodeList({}),
            block({
-               AST_NODE(AST_VAR_DECL, astStr("x"), nullptr)
+               AST_NODE(AST_VAR_DECL, astStr("x"), nullptr, AST_NODE(AST_TYPE_DECL, TYPE_UNDEDUCED))
            })
        )
     }));
@@ -195,7 +202,7 @@ fn main() {
            nodeList({}),
            block({
                AST_NODE(AST_VAR_DECL, astStr("x"),
-                    AST_NODE(AST_LIT_INTEGER, 2))
+                    AST_NODE(AST_LIT_INTEGER, 2), AST_NODE(AST_TYPE_DECL, TYPE_UNDEDUCED))
            })
        )
     }));
@@ -216,7 +223,8 @@ fn main() {
                          AST_NODE(AST_LIT_INTEGER, 1),
                          AST_NODE(AST_BINARY_EXPR, TOK_MULT,
                               AST_NODE(AST_LIT_INTEGER, 2),
-                              AST_NODE(AST_LIT_INTEGER, 3))))
+                              AST_NODE(AST_LIT_INTEGER, 3))),
+                              AST_NODE(AST_TYPE_DECL, TYPE_UNDEDUCED))
            })
        )
     }));
@@ -271,8 +279,13 @@ TEST(ParserTests, FunctionDefinitionsWithParams) {
        AST_NODE(
            AST_FN_DEFINITION,
            astStr("myFunc"),
-           nodeList({}), // TODO: Add type information to var declaration
+           nodeList({
+               AST_NODE(AST_PARAM_DECL, astStr("x"), nullptr, AST_NODE(AST_TYPE_DECL, TYPE_STRING)),
+               AST_NODE(AST_PARAM_DECL, astStr("y"), nullptr, AST_NODE(AST_TYPE_DECL, TYPE_INT)),
+           }),
            block({})
        )
     }));
 }
+
+// TODO: Write a test, making sure we can have type specifiers on ordinary var declarations too
