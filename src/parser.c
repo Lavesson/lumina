@@ -232,11 +232,22 @@ static AST* stmt(ParserState* ps) {
     return expression;
 }
 
-// <var-decl> ::= "let" <ident> ( "=" <expr> )? ";"
+// <var-decl> ::= "let" <ident> (<type-decl>)? ( "=" <expr> )? ";"
 static AST* varDecl(ParserState* ps) {
     expectNext(ps, TOK_KW_LET);
     Token varName = expectNext(ps, TOK_IDENT);
     AST* initial = NULL;
+    AST* typeSpecifier = NULL;
+
+    // Optional type specifier
+    if (lookAheadType(ps) == TOK_COLON) {
+        typeSpecifier = typeSpec(ps);
+    } else {
+        typeSpecifier = ast_new_node((AST) {
+            .type = AST_TYPE_SPEC,
+            .data = { .AST_TYPE_SPEC = { .typeInfo = TYPE_UNDEDUCED } }
+        });
+    }
 
     // Optional variable initializer:
     if (lookAheadType(ps) != TOK_SEMI) {
@@ -252,10 +263,7 @@ static AST* varDecl(ParserState* ps) {
             .AST_VAR_DECL = {
                 .name = lexemeName(&ps->ls, varName),
                 .initial = initial,
-                .typeSpec = ast_new_node((AST) { // TODO: This should move to a separate rule and support more types
-                    .type = AST_TYPE_SPEC,
-                    .data = { .AST_TYPE_SPEC = { .typeInfo = TYPE_UNDEDUCED } }
-                })
+                .typeSpec = typeSpecifier,
             }
         }
     });

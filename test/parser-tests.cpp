@@ -273,7 +273,6 @@ fn main() {
     }));
 }
 
-
 TEST(ParserTests, FunctionDefinitionsWithParams) {
     expectTree(R"(fn myFunc(x: string, y: int) {})", top({
        AST_NODE(
@@ -284,6 +283,19 @@ TEST(ParserTests, FunctionDefinitionsWithParams) {
                AST_NODE(AST_PARAM_DECL, astStr("y"), nullptr, AST_NODE(AST_TYPE_SPEC, TYPE_INT)),
            }),
            block({})
+       )
+    }));
+}
+
+TEST(ParserTests, VariableDeclarationsWithParams) {
+    expectTree(R"(fn myFunc() { let x: int = 2; })", top({
+       AST_NODE(
+           AST_FN_DEFINITION,
+           astStr("myFunc"),
+           nodeList({}),
+           block({
+               AST_NODE(AST_VAR_DECL, astStr("x"), AST_NODE(AST_LIT_INTEGER, 2), AST_NODE(AST_TYPE_SPEC, TYPE_INT))
+           })
        )
     }));
 }
