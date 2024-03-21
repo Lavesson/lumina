@@ -237,6 +237,7 @@ void lex_initLexer(const char* src, LexerState* ls) {
     strcpy(ls->source, src);
     ls->curr = 0;
     ls->line = 0;
+    ls->col = 0;
 }
 
 void lex_clearLexerState(LexerState* ls) {

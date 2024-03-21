@@ -15,6 +15,8 @@ add_library(lumina STATIC
         src/ast.h
         src/ast.c
         src/typeinfo.h
+        src/semantics.h
+        src/semantics.c
 )
 
 add_executable(lumc src/main.c)
