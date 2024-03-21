@@ -1,0 +1,18 @@
+#ifndef LUMINA_SEMANTICS_H
+#define LUMINA_SEMANTICS_H
+
+#include "ast.h"
+#include "parser.h"
+
+typedef struct {
+    ParserState ps;
+} SemanticAnalyzerState;
+
+
+void sem_initAnalyzer(SemanticAnalyzerState* sa);
+
+void sem_clearAnalyzerState(SemanticAnalyzerState* sa);
+
+void sem_analyze(char* src, SemanticAnalyzerState* sa, ParserMode mode);
+
+#endif //LUMINA_SEMANTICS_H

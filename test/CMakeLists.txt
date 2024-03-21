@@ -6,5 +6,6 @@ include_directories(
 
 add_executable(tests main.cpp
         lexer-tests.cpp
-        parser-tests.cpp)
+        parser-tests.cpp
+        semantics-tests.cpp)
 target_link_libraries(tests gtest gtest_main lumina)
