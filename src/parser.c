@@ -124,7 +124,7 @@ static AST* funcDefinition(ParserState* ps) {
     return ast_new_node((AST){
         .type = AST_FN_DEFINITION,
         .data = {
-            .AST_FN_DEFINITION = { .name = lexemeName(&ps->ls, nameToken), .body = blockNode }
+            .AST_FN_DEFINITION = { .name = lexemeName(&ps->ls, nameToken), .params = params, .body = blockNode }
         }
     });
 }

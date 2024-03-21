@@ -39,6 +39,7 @@ void compareNodes(AST* actual, AST* expected) {
             auto a = actual->data.AST_FN_DEFINITION;
             auto e = expected->data.AST_FN_DEFINITION;
             EXPECT_STREQ(a.name, e.name) << "AST_FN_DEFINITION: Names differ";
+            compareArrays(a.params, e.params, "AST_FN_DEFINITION");
             compareNodes(a.body, e.body);
             break;
         }
@@ -112,6 +113,14 @@ void compareNodes(AST* actual, AST* expected) {
             auto a = actual->data.AST_VAR_EXPR;
             auto e = expected->data.AST_VAR_EXPR;
             ASSERT_STREQ(a.name, e.name);
+            break;
+        }
+        case AST_PARAM_DECL: {
+            auto a = actual->data.AST_PARAM_DECL;
+            auto e = expected->data.AST_PARAM_DECL;
+            ASSERT_STREQ(a.name, e.name);
+            compareNodes(a.typeSpec, e.typeSpec);
+            compareNodes(a.initial, e.initial);
             break;
         }
         default:
