@@ -2,15 +2,15 @@
 #include <stdlib.h>
 #include "semantics.h"
 
-static void analyzeNode(AST *ast);
-static void analyzeNodes(ASTArray* array);
+static void analyzeNode(SemanticAnalyzerState* sa, AST *ast);
+static void analyzeNodes(SemanticAnalyzerState* sa, ASTArray* array);
 
-void sem_analyze(char* src, SemanticAnalyzerState* sa, ParserMode mode) {
+void sem_analyze(const char* src, SemanticAnalyzerState* sa, ParserMode mode) {
     p_parse(src, &sa->ps, mode);
 
     // TODO: Should probably not be a "parser mode" anymore
     if (mode == PARSER_MODE_DEFAULT) {
-        analyzeNode(sa->ps.ast);
+        analyzeNode(sa, sa->ps.ast);
     }
 }
 
@@ -22,19 +22,21 @@ void sem_clearAnalyzerState(SemanticAnalyzerState* sa) {
     p_clearParserState(&sa->ps);
 }
 
-static void analyzeNode(AST* ast) {
+static void analyzeNode(SemanticAnalyzerState* sa, AST* ast) {
     switch (ast->type) {
         case AST_TOPLEVEL_STMT_LIST:
-            analyzeNodes(ast->data.AST_TOPLEVEL_STMT_LIST.statements);
+            analyzeNodes(sa, ast->data.AST_TOPLEVEL_STMT_LIST.statements);
             break;
         case AST_FN_DEFINITION:
-            analyzeNodes(ast->data.AST_FN_DEFINITION.params);
-            analyzeNode(ast->data.AST_FN_DEFINITION.body);
+            analyzeNodes(sa, ast->data.AST_FN_DEFINITION.params);
+            analyzeNode(sa, ast->data.AST_FN_DEFINITION.body);
             break;
         case AST_BODY:
-            analyzeNodes(ast->data.AST_BODY.decls);
+            analyzeNodes(sa, ast->data.AST_BODY.decls);
             break;
         case AST_VAR_DECL:
+            analyzeNode(sa, ast->data.AST_VAR_DECL.initial);
+//            ast->data.AST_VAR_DECL.typeSpec = sa->typeDeductions.get(ast->data.AST_VAR_DECL.initial);
             // This is where things start getting interesting
             break;
         case AST_PARAM_DECL:
@@ -63,8 +65,8 @@ static void analyzeNode(AST* ast) {
     }
 }
 
-static void analyzeNodes(ASTArray* array) {
+static void analyzeNodes(SemanticAnalyzerState* sa, ASTArray* array) {
     for (int i = 0; i < array->count; ++i) {
-        analyzeNode(array->nodes[i]);
+        analyzeNode(sa, array->nodes[i]);
     }
 }

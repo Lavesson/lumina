@@ -10,9 +10,7 @@ typedef struct {
 
 
 void sem_initAnalyzer(SemanticAnalyzerState* sa);
-
 void sem_clearAnalyzerState(SemanticAnalyzerState* sa);
-
-void sem_analyze(char* src, SemanticAnalyzerState* sa, ParserMode mode);
+void sem_analyze(const char* src, SemanticAnalyzerState* sa, ParserMode mode);
 
 #endif //LUMINA_SEMANTICS_H
