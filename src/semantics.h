@@ -8,6 +8,10 @@ typedef struct {
     ParserState ps;
 } SemanticAnalyzerState;
 
+typedef struct {
+    AST* ast;
+    enum TypeInfo type;
+} TypedNode;
 
 void sem_initAnalyzer(SemanticAnalyzerState* sa);
 void sem_clearAnalyzerState(SemanticAnalyzerState* sa);
