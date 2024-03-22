@@ -142,9 +142,6 @@ static AST* paramDecl(ParserState *ps) {
             }
         }
     });
-
-    // TODO: Parse the actual type - does this need a new type specifier node, maybe, since it can
-    // be a keyword as well as a user-defined type (x: float vs x: MyType)?
 }
 
 // <typeSpec> ::= ":" | "float" | "int" | "bool" | "string" | <ident>
@@ -294,19 +291,6 @@ static AST* numericLiteral(ParserState* ps, Token t) {
     return node;
 }
 
-// TODO: Basically, this chain of stuff - right now expr mainly handles primary expressions
-// NOTE: We'll probably end up adding a few classic statements such as anything involving control
-// flow here too. Also things such as pattern matching will end up as expressions.
-// Loops, I suppose will be statements.
-//
-// expr ::= cmp ( ( "!=" | "==" ) cmp )*
-// cmp ::= term ( ( ">" | ">=" | "<" | "<=" ) term )*
-// term ::= factor ( ( "-" | "+" ) factor )*
-// factor ::= unary ( ( "/" | "*" ) unary )*
-// unary ::= ( "!" | "-" ) unary | call
-// call ::= primary ( "(" args? ")" )*
-// primary ::= NUMBER | STRING | "true" | "false" | "nil" | "(" expression ")"
-
 // expr ::= eqExpr
 static AST* expr(ParserState* ps) {
     // Assume only equality right now - we'll handle more cases here later on, such as if expressions etc
@@ -352,7 +336,6 @@ static AST* unaryExpr(ParserState* ps) {
         }
         default:
             return callExpr(ps);
-            // TODO: Route this to call expressions instead
     }
 }
 

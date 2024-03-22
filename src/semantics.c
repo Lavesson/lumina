@@ -2,40 +2,43 @@
 #include <stdlib.h>
 #include "semantics.h"
 
-static TypedNode analyzeNode(AST *ast);
-static void analyzeNodes(ASTArray* array);
+static TypedNode analyzeNode(SemanticAnalyzerState* sa, AST *ast);
+static void analyzeNodes(SemanticAnalyzerState* sa, ASTArray* array);
 
 void sem_analyze(const char* src, SemanticAnalyzerState* sa, ParserMode mode) {
     p_parse(src, &sa->ps, mode);
 
     // TODO: Should probably not be a "parser mode" anymore
     if (mode == PARSER_MODE_DEFAULT) {
-        analyzeNode(sa->ps.ast);
+        analyzeNode(sa, sa->ps.ast);
     }
 }
 
 void sem_initAnalyzer(SemanticAnalyzerState* sa) {
     p_initParser(&sa->ps);
+    typemap_init(&sa->typeEnv);
 }
 
 void sem_clearAnalyzerState(SemanticAnalyzerState* sa) {
+    typemap_clear(&sa->typeEnv);
     p_clearParserState(&sa->ps);
 }
 
-static TypedNode analyzeNode(AST* ast) {
+static TypedNode analyzeNode(SemanticAnalyzerState* sa, AST* ast) {
     switch (ast->type) {
         case AST_TOPLEVEL_STMT_LIST:
-            analyzeNodes(ast->data.AST_TOPLEVEL_STMT_LIST.statements);
+            analyzeNodes(sa, ast->data.AST_TOPLEVEL_STMT_LIST.statements);
             break;
         case AST_FN_DEFINITION:
-            analyzeNodes( ast->data.AST_FN_DEFINITION.params);
-            analyzeNode( ast->data.AST_FN_DEFINITION.body);
+            analyzeNodes(sa, ast->data.AST_FN_DEFINITION.params);
+            analyzeNode(sa, ast->data.AST_FN_DEFINITION.body);
             break;
         case AST_BODY:
-            analyzeNodes( ast->data.AST_BODY.decls);
+            analyzeNodes(sa, ast->data.AST_BODY.decls);
             break;
         case AST_VAR_DECL: {
-            TypedNode t = analyzeNode(ast->data.AST_VAR_DECL.initial);
+            TypedNode t = analyzeNode(sa, ast->data.AST_VAR_DECL.initial);
+            typemap_set(&sa->typeEnv, ast->data.AST_VAR_DECL.name, t.type);
             ast->data.AST_VAR_DECL.typeSpec->data.AST_TYPE_SPEC.typeInfo = t.type;
             break;
         }
@@ -61,8 +64,14 @@ static TypedNode analyzeNode(AST* ast) {
             break;
         case AST_FUNCTION_CALL:
             break;
-        case AST_VAR_EXPR:
-            break;
+        case AST_VAR_EXPR: {
+            TypedNode t = {
+                .ast = ast,
+                .type = typemap_get(&sa->typeEnv, ast->data.AST_VAR_DECL.name)
+            };
+
+            return t;
+        }
         case AST_TYPE_SPEC: {
             TypedNode t = {
                 .ast = ast,
@@ -77,8 +86,8 @@ static TypedNode analyzeNode(AST* ast) {
     }
 }
 
-static void analyzeNodes(ASTArray* array) {
+static void analyzeNodes(SemanticAnalyzerState* sa, ASTArray* array) {
     for (int i = 0; i < array->count; ++i) {
-        analyzeNode(array->nodes[i]);
+        analyzeNode(sa, array->nodes[i]);
     }
 }

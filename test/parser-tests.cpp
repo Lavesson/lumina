@@ -157,4 +157,17 @@ TEST(ParserTests, VariableDeclarationsWithParams) {
     }));
 }
 
+TEST(ParserTests, assignmentFromOtherVar) {
+    expectTree(R"(fn myFunc() { let x = y; })", top({
+       AST_NODE(
+           AST_FN_DEFINITION,
+           astStr("myFunc"),
+           nodeList({}),
+           block({
+               AST_NODE(AST_VAR_DECL, astStr("x"), AST_NODE(AST_VAR_EXPR, astStr("y")), AST_NODE(AST_TYPE_SPEC, TYPE_UNDEDUCED)),
+           })
+       )
+    }));
+}
+
 // TODO: Write a test, making sure we can have type specifiers on ordinary var declarations too

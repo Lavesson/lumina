@@ -35,3 +35,27 @@ TEST(SemanticAnalysisTests, DoesTypeDeductionOnAssignment) {
        )
     }));
 }
+
+TEST(SemanticAnalysisTests, DoesTypeDeductionOnVariableAssignments) {
+    expectTree(R"(
+fn myFunc() {
+    let x = 2;
+    let y = x;
+})", top({
+       AST_NODE(
+           AST_FN_DEFINITION,
+           astStr("myFunc"),
+           nodeList({}),
+           block({
+               AST_NODE(
+                   AST_VAR_DECL, astStr("x"),
+                   AST_NODE(AST_LIT_INTEGER, 2),
+                   AST_NODE(AST_TYPE_SPEC, TYPE_INT)),
+               AST_NODE(
+                   AST_VAR_DECL, astStr("y"),
+                   AST_NODE(AST_VAR_EXPR, astStr("x")),
+                   AST_NODE(AST_TYPE_SPEC, TYPE_INT))
+           })
+       )
+    }));
+}

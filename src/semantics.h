@@ -3,9 +3,11 @@
 
 #include "ast.h"
 #include "parser.h"
+#include "typemap.h"
 
 typedef struct {
     ParserState ps;
+    TypeMapState typeEnv;
 } SemanticAnalyzerState;
 
 typedef struct {
