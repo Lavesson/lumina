@@ -9,5 +9,7 @@ add_executable(tests main.cpp
         parser-tests.cpp
         semantics-tests.cpp
         ast-comparisons.h
-        ast-comparisons.cpp)
+        ast-comparisons.cpp
+        typemap-tests.cpp
+)
 target_link_libraries(tests gtest gtest_main lumina)
