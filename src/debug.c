@@ -1,10 +1,12 @@
 #include <stdio.h>
 #include <malloc.h>
 #include "debug.h"
+#include "opcodes.h"
 
+static int printInstruction(const char* name, int offset);
 static void printLexeme(const char* tokenName, LexerState* ls);
-
-char* operatorName(enum TokenType type);
+static char* operatorName(enum TokenType type);
+static int dasm_instr(Bytecode* bc, int idx);
 
 void debug_printToken(LexerState* ls) {
     switch (ls->current.type) {
@@ -219,7 +221,7 @@ void debug_printAst(AST* ast) {
     printf("\n");
 }
 
-char* operatorName(enum TokenType type) {
+static char* operatorName(enum TokenType type) {
     switch (type) {
         case TOK_OP_NE:
             return "!=";
@@ -256,4 +258,28 @@ static void printLexeme(const char* tokenName, LexerState* ls) {
     strncpy(lex, ls->source + lexContent->start, lexContent->length);
     printf("%s [ \"%s\", [%zu:%zu] ]\n", tokenName, lex, lexContent->line+1, lexContent->col+1);
     free(lex);
+}
+
+static int printInstruction(const char* name, int offset) {
+    printf("%s\n", name);
+    return offset + 1;
+}
+
+static int dasm_instr(Bytecode* bc, int idx) {
+    printf("%04d ", idx);
+
+    uint8_t instruction = bc->ops[idx];
+    switch (instruction) {
+        case OPCODE_HALT:
+            return printInstruction("OPCODE_HALT", idx);
+        default:
+            printf("Unknown opcode %d\n", instruction);
+            return idx + 1;
+    }
+}
+
+void debug_dasm(Bytecode* bc) {
+    for (int i = 0; i < bc->count;) {
+        i = dasm_instr(bc, i);
+    }
 }

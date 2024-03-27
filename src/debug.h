@@ -3,6 +3,7 @@
 
 #include "lexer.h"
 #include "parser.h"
+#include "bytecode.h"
 
 /**
  * Dump the current token in the lexer to stdout
@@ -15,5 +16,11 @@ void debug_printToken(LexerState* ls);
  * @param ast
  */
 void debug_printAst(AST* ast);
+
+/**
+ * Disassemble a chunk of bytecode and dump the result
+ * @param bc bytecode to disassemble
+ */
+void debug_dasm(Bytecode* bc);
 
 #endif //LUMINA_DEBUG_H
