@@ -2,21 +2,24 @@
 #define LUMINA_TYPEMAP_H
 
 #include "typeinfo.h"
+#define TYPEMAP_SIZE 100
 
-typedef struct {
+typedef struct Bucket Bucket;
+
+struct Bucket {
     const char* key;
     enum TypeInfo value;
-} TypeMapping;
+    Bucket* next;
+};
 
 typedef struct {
-    int count;
-    int capacity;
-    TypeMapping* entries;
+    Bucket* buckets[TYPEMAP_SIZE];
 } TypeMapState;
 
 void typemap_init(TypeMapState* tm);
 void typemap_clear(TypeMapState* tm);
 void typemap_set(TypeMapState* tm, const char* key, enum TypeInfo value);
-enum TypeInfo typemap_get(TypeMapState* tm, const char* name);
+bool typemap_get(TypeMapState* tm, const char* key, enum TypeInfo* result);
+void typemap_pop(TypeMapState* tm, const char* key);
 
 #endif //LUMINA_TYPEMAP_H

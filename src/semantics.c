@@ -65,9 +65,12 @@ static TypedNode analyzeNode(SemanticAnalyzerState* sa, AST* ast) {
         case AST_FUNCTION_CALL:
             break;
         case AST_VAR_EXPR: {
+            enum TypeInfo type;
+            typemap_get(&sa->typeEnv, ast->data.AST_VAR_DECL.name, &type);
+
             TypedNode t = {
                 .ast = ast,
-                .type = typemap_get(&sa->typeEnv, ast->data.AST_VAR_DECL.name)
+                .type = type,
             };
 
             return t;
