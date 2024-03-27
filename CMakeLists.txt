@@ -19,8 +19,11 @@ add_library(lumina STATIC
         src/semantics.c
         src/typemap.h
         src/typemap.c
+        src/vm.h
+        src/vm.c
 )
 
 add_executable(lumc src/lumc-main.c)
+add_executable(lum src/lum-main.c)
 target_link_libraries(lumc lumina)
 add_subdirectory(test)
