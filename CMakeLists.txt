@@ -21,6 +21,6 @@ add_library(lumina STATIC
         src/typemap.c
 )
 
-add_executable(lumc src/main.c)
+add_executable(lumc src/lumc-main.c)
 target_link_libraries(lumc lumina)
 add_subdirectory(test)
