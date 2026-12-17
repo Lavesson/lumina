@@ -45,23 +45,43 @@ static TypedNode analyzeNode(SemanticAnalyzerState* sa, AST* ast) {
         case AST_PARAM_DECL:
             break;
         case AST_LIT_FLOAT:
-            break;
+            TypedNode litFloat = {
+                .ast = ast,
+                .type = TYPE_FLOAT
+            };
+
+            return litFloat;
         case AST_LIT_INTEGER: {
-            TypedNode t = {
+            TypedNode litInt = {
                 .ast = ast,
                 .type = TYPE_INT
             };
 
-            return t;
+            return litInt;
         }
         case AST_LIT_STR:
             break;
         case AST_LIT_BOOL:
-            break;
+            TypedNode litBool = {
+                .ast = ast,
+                .type = TYPE_BOOL,
+            };
+
+            return litBool;
         case AST_BINARY_EXPR:
-            break;
+            TypedNode binaryExprBool = {
+                .ast = ast,
+                .type = TYPE_BOOL,
+            };
+
+            return binaryExprBool;
         case AST_UNARY_EXPR:
-            break;
+            TypedNode unaryExprBool = {
+                .ast = ast,
+                .type = TYPE_BOOL,
+            };
+
+            return unaryExprBool;
         case AST_FUNCTION_CALL:
             break;
         case AST_VAR_EXPR: {
