@@ -24,6 +24,9 @@ static AST* callExpr(ParserState* ps);
 static AST* callList(ParserState* ps, AST* callNode);
 static AST* paramDecl(ParserState *ps);
 static AST* typeSpec(ParserState *ps);
+static AST* typeName(ParserState* ps);
+static AST* funcReturnTypeHint(ParserState* ps);
+static AST* funcReturnType(ParserState *ps);
 static AST* binaryOperatorExpr(
     ParserState* ps, const enum TokenType* allowedFollowOps, int opCount, AST* (*nextRule)(ParserState*));
 
@@ -118,6 +121,7 @@ static AST* funcDefinition(ParserState* ps) {
         expectNext(ps, TOK_RPAREN);
     }
 
+    AST* returnTypeNode = funcReturnType(ps);
     AST* blockNode = block(ps);
 
     return ast_new_node((AST){
@@ -127,12 +131,20 @@ static AST* funcDefinition(ParserState* ps) {
                 .name = lexemeName(&ps->ls, nameToken),
                 .params = params,
                 .body = blockNode,
-                .returnType = ast_new_node((AST) {
-                    .type = AST_TYPE_SPEC,
-                    .data = { .AST_TYPE_SPEC = { .typeInfo = TYPE_UNDEDUCED } }
-                })
+                .returnType = returnTypeNode,
             }
         },
+    });
+}
+
+static AST* funcReturnType(ParserState *ps) {
+    if (lookAheadToken(ps).type == TOK_ARROW) {
+        return funcReturnTypeHint(ps);
+    }
+
+    return ast_new_node((AST) {
+        .type = AST_TYPE_SPEC,
+        .data = { .AST_TYPE_SPEC = { .typeInfo = TYPE_UNDEDUCED } }
     });
 }
 
@@ -151,9 +163,21 @@ static AST* paramDecl(ParserState *ps) {
     });
 }
 
-// <typeSpec> ::= ":" | "float" | "int" | "bool" | "string" | <ident>
+// <typeSpec> ::= ":" <typeName>
 static AST* typeSpec(ParserState* ps) {
     expectNext(ps, TOK_COLON);
+    return typeName(ps);
+}
+
+
+// <returnTypeHint> ::= "->" <typeName>
+static AST* funcReturnTypeHint(ParserState* ps) {
+    expectNext(ps, TOK_ARROW);
+    return typeName(ps);
+}
+
+// <typeName> ::= "float" | "int" | "bool" | "string" | <ident>
+static AST* typeName(ParserState* ps) {
     Token t = lex_nextToken(&ps->ls);
     enum TypeInfo typeInfo;
 
