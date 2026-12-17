@@ -105,6 +105,22 @@ fn main() {
     }));
 }
 
+TEST(ParserTests, FunctionCallsWithReturnStatements) {
+    expectTree(R"(
+fn get_num() {
+    return 1.0;
+})", top({
+       AST_NODE(
+           AST_FN_DEFINITION,
+           astStr("get_num"),
+           nodeList({}),
+           block({
+               AST_NODE(AST_RETURN_STMT, AST_NODE(AST_LIT_FLOAT, 1.0f), AST_NODE(AST_TYPE_SPEC, TYPE_UNDEDUCED) )
+           }),
+       )
+    }));
+}
+
 TEST(ParserTests, FunctionCallsWithArgs) {
     expectTree(R"(
 fn main() {

@@ -117,6 +117,13 @@ void compareNodes(AST* actual, AST* expected) {
             compareNodes(a.initial, e.initial);
             break;
         }
+        case AST_RETURN_STMT: {
+            auto a = actual->data.AST_RETURN_STMT;
+            auto e = expected->data.AST_RETURN_STMT;
+            compareNodes(a.typeSpec, e.typeSpec);
+            compareNodes(a.expr, e.expr);
+            break;
+        }
         default:
             FAIL() << "Missing type in compareNodes";
     }

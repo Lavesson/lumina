@@ -114,7 +114,6 @@ static AST* funcDefinition(ParserState* ps) {
 
             reportUnexpectedToken(ps, next);
         }
-
     } else {
         expectNext(ps, TOK_RPAREN);
     }
@@ -222,11 +221,33 @@ static AST* decl(ParserState* ps) {
     }
 }
 
-static AST* stmt(ParserState* ps) {
-    // Statements are basically assumed to be expression statements only, right now:
-    AST* expression = expr(ps);
+static AST* returnStmt(ParserState* ps) {
+    expectNext(ps, TOK_KW_RETURN);
+    AST* returnExpr = expr(ps);
     expectNext(ps, TOK_SEMI);
-    return expression;
+
+    return ast_new_node((AST){
+        .type = AST_RETURN_STMT,
+        .data = {
+            .AST_RETURN_STMT = {
+                .expr = returnExpr,
+                .typeSpec = ast_new_node((AST) {
+                    .type = AST_TYPE_SPEC,
+                    .data = { .AST_TYPE_SPEC = { .typeInfo = TYPE_UNDEDUCED } }
+                })
+            }
+        }
+    });
+}
+
+static AST* stmt(ParserState* ps) {
+    if (lookAheadToken(ps).type == TOK_KW_RETURN) {
+        return returnStmt(ps);
+    } else {
+        AST* expression = expr(ps);
+        expectNext(ps, TOK_SEMI);
+        return expression;
+    }
 }
 
 // <var-decl> ::= "let" <ident> (<type-decl>)? ( "=" <expr> )? ";"

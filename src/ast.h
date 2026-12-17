@@ -25,7 +25,8 @@ typedef enum {
     AST_UNARY_EXPR,
     AST_FUNCTION_CALL,
     AST_VAR_EXPR,
-    AST_TYPE_SPEC
+    AST_TYPE_SPEC,
+    AST_RETURN_STMT,
 } AstType;
 
 
@@ -47,6 +48,7 @@ struct AST {
         struct { AST* callNode; ASTArray* args; } AST_FUNCTION_CALL;
         struct { char* name; } AST_VAR_EXPR;
         struct { enum TypeInfo typeInfo; } AST_TYPE_SPEC;
+        struct { AST* expr; AST* typeSpec; } AST_RETURN_STMT;
     } data;
 };
 

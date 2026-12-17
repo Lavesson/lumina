@@ -66,6 +66,10 @@ void ast_free_node(AST* node) {
             free(node);
             break;
 
+        case AST_RETURN_STMT:
+            ast_free_node(node->data.AST_RETURN_STMT.expr);
+            break;
+
         // Simple cases where all we need to do is free the node itself:
         case AST_LIT_BOOL:
         case AST_LIT_FLOAT:
