@@ -27,7 +27,8 @@ TEST(ParserTests, FunctionDefinitions) {
            AST_FN_DEFINITION,
            astStr("main"),
            nodeList({}),
-           block({})
+           block({}),
+           AST_NODE(AST_TYPE_SPEC, TYPE_UNDEDUCED)
        )
     }));
 }
@@ -43,7 +44,8 @@ fn main() {
            nodeList({}),
            block({
                AST_NODE(AST_VAR_DECL, astStr("x"), nullptr, AST_NODE(AST_TYPE_SPEC, TYPE_UNDEDUCED))
-           })
+           }),
+           AST_NODE(AST_TYPE_SPEC, TYPE_UNDEDUCED)
        )
     }));
 }
@@ -60,7 +62,8 @@ fn main() {
            block({
                AST_NODE(AST_VAR_DECL, astStr("x"),
                     AST_NODE(AST_LIT_INTEGER, 2), AST_NODE(AST_TYPE_SPEC, TYPE_UNDEDUCED))
-           })
+           }),
+           AST_NODE(AST_TYPE_SPEC, TYPE_UNDEDUCED)
        )
     }));
 }
@@ -82,7 +85,8 @@ fn main() {
                               AST_NODE(AST_LIT_INTEGER, 2),
                               AST_NODE(AST_LIT_INTEGER, 3))),
                               AST_NODE(AST_TYPE_SPEC, TYPE_UNDEDUCED))
-           })
+           }),
+           AST_NODE(AST_TYPE_SPEC, TYPE_UNDEDUCED)
        )
     }));
 }
@@ -100,7 +104,8 @@ fn main() {
                AST_NODE(AST_FUNCTION_CALL,
                     AST_NODE(AST_VAR_EXPR, astStr("myFunc")),
                     nodeList({}))
-           })
+           }),
+           AST_NODE(AST_TYPE_SPEC, TYPE_UNDEDUCED)
        )
     }));
 }
@@ -117,6 +122,7 @@ fn get_num() {
            block({
                AST_NODE(AST_RETURN_STMT, AST_NODE(AST_LIT_FLOAT, 1.0f), AST_NODE(AST_TYPE_SPEC, TYPE_UNDEDUCED) )
            }),
+           AST_NODE(AST_TYPE_SPEC, TYPE_UNDEDUCED)
        )
     }));
 }
@@ -141,7 +147,8 @@ fn main() {
                         AST_NODE(AST_FUNCTION_CALL,
                             AST_NODE(AST_VAR_EXPR, astStr("y")), nodeList({})),
                     }))
-           })
+           }),
+           AST_NODE(AST_TYPE_SPEC, TYPE_UNDEDUCED)
        )
     }));
 }
@@ -155,7 +162,8 @@ TEST(ParserTests, FunctionDefinitionsWithParams) {
                AST_NODE(AST_PARAM_DECL, astStr("x"), nullptr, AST_NODE(AST_TYPE_SPEC, TYPE_STRING)),
                AST_NODE(AST_PARAM_DECL, astStr("y"), nullptr, AST_NODE(AST_TYPE_SPEC, TYPE_INT)),
            }),
-           block({})
+           block({}),
+           AST_NODE(AST_TYPE_SPEC, TYPE_UNDEDUCED)
        )
     }));
 }
@@ -168,7 +176,8 @@ TEST(ParserTests, VariableDeclarationsWithParams) {
            nodeList({}),
            block({
                AST_NODE(AST_VAR_DECL, astStr("x"), AST_NODE(AST_LIT_INTEGER, 2), AST_NODE(AST_TYPE_SPEC, TYPE_INT))
-           })
+           }),
+           AST_NODE(AST_TYPE_SPEC, TYPE_UNDEDUCED)
        )
     }));
 }
@@ -181,7 +190,8 @@ TEST(ParserTests, assignmentFromOtherVar) {
            nodeList({}),
            block({
                AST_NODE(AST_VAR_DECL, astStr("x"), AST_NODE(AST_VAR_EXPR, astStr("y")), AST_NODE(AST_TYPE_SPEC, TYPE_UNDEDUCED)),
-           })
+           }),
+           AST_NODE(AST_TYPE_SPEC, TYPE_UNDEDUCED)
        )
     }));
 }

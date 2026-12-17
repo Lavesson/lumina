@@ -34,7 +34,7 @@ struct AST {
     AstType type;
 
     union {
-        struct { char* name; ASTArray* params; AST* body; } AST_FN_DEFINITION;
+        struct { char* name; ASTArray* params; AST* body; AST* returnType; } AST_FN_DEFINITION;
         struct { ASTArray* statements; } AST_TOPLEVEL_STMT_LIST;
         struct { ASTArray* decls; } AST_BODY;
         struct { char* name; AST* initial; AST* typeSpec; } AST_VAR_DECL;

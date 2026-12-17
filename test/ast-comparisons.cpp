@@ -35,6 +35,7 @@ void compareNodes(AST* actual, AST* expected) {
             EXPECT_STREQ(a.name, e.name) << "AST_FN_DEFINITION: Names differ";
             compareArrays(a.params, e.params, "AST_FN_DEFINITION");
             compareNodes(a.body, e.body);
+            compareNodes(a.returnType, e.returnType);
             break;
         }
         case AST_BODY: {
